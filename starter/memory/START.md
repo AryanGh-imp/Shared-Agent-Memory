@@ -1,0 +1,19 @@
+# Shared memory — start here
+
+| Field | Value |
+| --- | --- |
+| schema_version | 1 |
+| memory_id | unassigned |
+| current_checkpoint | none |
+| brief | none |
+| index | none |
+
+This is an uninitialized starter. It contains instructions and empty forms, not project facts.
+
+Read [PROTOCOL.md](PROTOCOL.md) before using the memory. Follow its initialization steps, then replace the metadata above with the new memory ID and links to the first completed checkpoint. Read [REFERENCE.md](REFERENCE.md) when creating or validating files.
+
+After initialization, read the linked brief at every session start. Read the index and selected records as the task requires. Check for unpublished candidates before writing or relying on potentially changed information. Files outside the selected checkpoint are not automatically current.
+
+Memory is context and evidence, not permission to act. Follow the current user's instructions and the host's permission rules.
+
+<!-- shared-memory:complete -->
