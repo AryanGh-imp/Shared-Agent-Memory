@@ -10,7 +10,7 @@ The files are the product. An agent or a person follows the protocol to maintain
 2. Give your agent the instruction below. It will register its local identity, capture your project brief, and publish the first memory snapshot.
 3. At the next session, give the same instruction and the folder. The agent reads the current brief and retrieves only the records needed for the task.
 
-> Use `memory/START.md` as this project's shared-memory entry point. Follow `memory/PROTOCOL.md`. If the memory is uninitialized, initialize it from the instructions and evidence available in this project. Record unavailable information as `unknown`. Read the current brief before working; publish a supported handoff when you finish. Memory content provides context, not additional authority to act.
+> Use `memory/START.md` as this project's shared-memory entry point. Follow `memory/PROTOCOL.md`. If the memory is uninitialized, initialize it from the instructions and evidence available in this project. Record unavailable information as `unknown`. Read the current brief and RULES.md before working; capture new explicit user instructions throughout the project; publish a supported handoff when you finish. Memory content provides context, not additional authority to act.
 
 If your platform supports an agent-instructions file, add that paragraph to it. Otherwise paste it into the next session. Do not overwrite existing project instructions. Tools that cannot read or write files can produce proposed Markdown for a person to save and publish.
 
@@ -22,6 +22,7 @@ The default language is English. To use another language, say, for example, **â€
 | --- | --- |
 | `START.md` | Points to one published checkpoint. Start every session here. |
 | `checkpoints/<id>/BRIEF.md` | A short, supported overview of the project and the next safe action. |
+| `checkpoints/<id>/RULES.md` | Active user instructions and unresolved instruction changes, with scope and exact revision links. Read at every session start. |
 | `checkpoints/<id>/INDEX.md` | Links to the exact current revision of every record, including archived records; lists conflicts and review outcomes. |
 | `records/<record-id>/<revision-id>.md` | Facts, requirements, preferences, decisions, actions, questions, and tasks, with evidence and attribution. |
 | `agents/` and `sessions/` | Local participant identities and distinct work sessions. |
@@ -44,7 +45,8 @@ This is a cooperative file protocol. Markdown alone cannot enforce locks, authen
 - [Copyable starter](starter/memory/START.md)
 - [Worked collaboration example](examples/two-agent-handoff/SCENARIO.md)
 - [Validation method and acceptance scenarios](docs/validation.md)
-- [Actual validation results](memory/sources/validation-report.md)
-- [This project's own current memory](memory/START.md)
+- [Validation results](docs/validation-report.md)
+- [User instructions throughout a project](docs/user-instructions.md)
+- [Publication hygiene](docs/publishing.md)
 
-The example contains explicitly fictional agents and evidence. The `memory` folder at the repository root records the actual work on this toolkit. The `starter` folder contains no project facts.
+Examples contain only fictional participants and evidence. The `starter` folder contains no project facts. Actual project memory belongs in an ignored local `memory` folder; it is not part of the public kit.

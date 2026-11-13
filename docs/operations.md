@@ -12,7 +12,7 @@ Use the same memory instance when moving the same project between models or mach
 
 ## At the start of work
 
-Read the entry point and current brief. A new writer registers a session. A returning agent reuses its agent ID only when the participant or controller explicitly carries that identity forward. Matching model names, shared chat IDs, or similar prose are not proof of identity.
+Read the entry point, current brief, and selected RULES.md. Repeat the instruction check before any dependent action and after every new user message. A new writer registers a session. A returning agent reuses its agent ID only when the participant or controller explicitly carries that identity forward. Matching model names, shared chat IDs, or similar prose are not proof of identity.
 
 Search the published index for the current task and related decisions and actions. Search results can include historical files, so follow the selected revision link before relying on a result. Then inspect pending candidates. If an earlier action already solved the problem, use its result or explain what changed enough to require a new check.
 
@@ -22,6 +22,7 @@ An agent with file-list and search tools can perform the pending inventory local
 
 | Situation | What to save |
 | --- | --- |
+| User gives an explicit operating rule at any time | An instruction revision with direct user evidence, scope, exact wording, and a pinned RULES entry. |
 | User states a requirement | An accepted requirement with the user as originator and a precise instruction source. |
 | An agent thinks an approach may work | A finding in `hypothesis` state with `unverified` validation, or a proposed decision. |
 | A test produces a result | A finding with observed/concluded state and the actual test evidence; name the performer. |
@@ -29,7 +30,7 @@ An agent with file-list and search tools can perform the pending inventory local
 | Work is performed | An action with outcome and evidence. Its recorder may be different from its performer. |
 | Work remains | A task with acceptance criteria, owner when known, and prerequisites. |
 | Information is missing | An open question with its impact and the next way to answer it. |
-| A user changes their mind | A new revision of the affected preference/requirement; retain the old revision and record the new source. |
+| A user changes their mind | A new revision of the affected instruction, preference, or requirement; retain the old revision and record the new source. |
 
 Keep one independently changing subject per record. A task and the finding produced by that task can be linked without duplicating the test output. Summaries and index titles are navigation aids, not fresh evidence.
 
@@ -59,7 +60,7 @@ If a designated publisher becomes unavailable, a coordinator can authorize recov
 
 ## Interrupted writes and file synchronization
 
-Write new files to fresh paths and finish with the completion footer. Prefer staging complete files privately, then exposing them without overwriting an existing revision. Complete both checkpoint files before changing the entry point. Use an atomic `START.md` replacement where supported; otherwise coordinate readers so they do not accept an incomplete pointer.
+Write new files to fresh paths and finish with the completion footer. Prefer staging complete files privately, then exposing them without overwriting an existing revision. Complete all three checkpoint files before changing the entry point. Use an atomic `START.md` replacement where supported; otherwise coordinate readers so they do not accept an incomplete pointer.
 
 If the pointer, IDs, or required files disagree, fail closed for current-state decisions. A complete checkpoint folder does not prove it was published. Recover from the last known published baseline and preserve uncertain branches. Never choose a winner from file modification time or a cloud-sync conflict suffix.
 
@@ -88,3 +89,5 @@ At a useful milestone, revise stale findings, close supported questions/tasks, a
 Recent changes are visible in the brief and by comparing selected revision IDs with the parent checkpoint. Detailed reasons live in the changed records. Keep large logs, source code, and accessible documents in their original location; cite the relevant portion instead of copying them into every revision.
 
 Back up the memory with the project. Routine compaction does not delete history. Exceptional redaction follows the reference's explicit procedure and records what could and could not be removed. Unknown schema versions require a deliberate migration before a writer changes them.
+
+See [user instructions](user-instructions.md) for the per-message capture loop, scope, conflict handling, and migration. See [publication hygiene](publishing.md) before sharing a toolkit or memory.

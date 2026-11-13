@@ -4,7 +4,7 @@ Validation has two layers. A structural checker can reject inconsistent files, i
 
 The optional [standard-library Python validator](validator.md) is distributed as a Markdown code block. Copy it to a temporary `.py` file outside the memory, or execute the block from Python. It does not modify the audited memory. Running a validator is optional for normal use; the portable protocol remains usable without Python.
 
-The [actual report](../memory/sources/validation-report.md) states which checks ran and their results. Do not treat the procedures below as evidence that they passed.
+The [actual report](validation-report.md) states which checks ran and their results. Do not treat the procedures below as evidence that they passed.
 
 ## Structural acceptance
 

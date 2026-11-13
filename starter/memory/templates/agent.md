@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 1 |
+| schema_version | 2 |
 | memory_id | <memory-id> |
 | agent_id | <agent-id> |
 | local_display_name | <locally assigned name> |

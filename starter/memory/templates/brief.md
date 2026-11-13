@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 1 |
+| schema_version | 2 |
 | memory_id | <memory-id> |
 | checkpoint_id | <checkpoint-id> |
 | parent_checkpoint | none |
@@ -23,6 +23,10 @@ State the project's goal and boundary; cite selected records.
 ## User requirements and preferences
 
 Keep binding constraints and current user preferences; cite selected records.
+
+## Explicit user instructions
+
+Read [RULES.md](RULES.md) before work in every detail mode. It includes active rules and unresolved changes received at any stage, not only setup.
 
 ## Current state
 

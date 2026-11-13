@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 1 |
+| schema_version | 2 |
 | memory_id | <memory-id> |
 | session_id | <session-id> |
 | agent_id | <agent-id> |

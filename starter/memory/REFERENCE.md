@@ -1,4 +1,4 @@
-# File contract and operating reference — version 1
+# File contract and operating reference — version 2
 
 Use UTF-8 Markdown, portable relative links, and lowercase ASCII IDs. Normal prose may use the user's chosen language. All filenames below are case-sensitive for portability, even on a case-insensitive host.
 
@@ -9,11 +9,11 @@ memory/
   START.md
   PROTOCOL.md
   REFERENCE.md
-  templates/{agent,session,record,brief,index}.md
+  templates/{agent,session,record,instruction,brief,index,rules}.md
   agents/agt-<uuid>.md
   sessions/ses-<uuid>.md
   records/rec-<uuid>/rev-<uuid>.md
-  checkpoints/cp-<uuid>/{BRIEF,INDEX}.md
+  checkpoints/cp-<uuid>/{BRIEF,INDEX,RULES}.md
   sources/<descriptive-name>.md                 optional
 ```
 
@@ -27,15 +27,16 @@ Every completed identity, session, revision, checkpoint file, and `START.md` end
 
 | File | Required fields |
 | --- | --- |
-| All structured files | `schema_version` (1), `memory_id` |
-| START | `current_checkpoint`, `brief`, `index` |
+| All structured files | `schema_version` (2 for new files; 1 retained for legacy history), `memory_id` |
+| START | `current_checkpoint`, `brief`, `index`, `rules` |
 | Agent | `agent_id`, `local_display_name`, `registered_at`, `registered_by`, `identity_basis` |
 | Session | `session_id`, `agent_id`, `registered_at`, `started_at`, `previous_session`, `continuity_basis`, `platform`, `model_name`, `model_version`, `conversation_id`, `external_session_id` |
 | Record revision | `record_id`, `revision_id`, `kind`, `state`, `validation`, `retention`, `priority`, `parents`, `agent_id`, `session_id`, `recorded_at`, `change_reason` |
 | BRIEF | `checkpoint_id`, `parent_checkpoint`, `created_by`, `session_id`, `created_at`, `next_publisher_session`, `publication_basis`, `language`, `detail_mode`, `read_budget_tokens`, `settings_basis` |
-| INDEX | `checkpoint_id`, `parent_checkpoint` |
+| INDEX / RULES | `checkpoint_id`, `parent_checkpoint` |
+| Instruction revision | Normal record fields plus `x_authority`, `x_scope`, `x_applies_to`, `x_change_type` |
 
-An uninitialized starter has `memory_id: unassigned`, `current_checkpoint: none`, `brief: none`, and `index: none`. No other structured instance may use `unassigned` as a memory ID. A published START links to the BRIEF and INDEX within its named checkpoint. Both carry the same memory ID, checkpoint ID, and parent checkpoint. Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) when available, otherwise `unknown`. Do not invent time precision; use `unknown` and put a known partial date in prose.
+An uninitialized starter has `memory_id: unassigned`, `current_checkpoint: none`, `brief: none`, `index: none`, and `rules: none`. No other structured instance may use `unassigned` as a memory ID. A published START links to the BRIEF, INDEX, and RULES within its named checkpoint. All three carry the same memory ID, checkpoint ID, and parent checkpoint. Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) when available, otherwise `unknown`. Do not invent time precision; use `unknown` and put a known partial date in prose.
 
 `next_publisher_session` names a registered local session or is `unassigned`. `created_by` and a record's `agent_id` must match the agent registered for their `session_id`. A reused agent's session lists its prior session when known and an explicit continuity basis. External identity descriptors are session observations, not permanent identity keys. Describe the basis for them in `Metadata provenance`; use `unknown` for descriptors you cannot access.
 
@@ -43,6 +44,7 @@ An uninitialized starter has `memory_id: unassigned`, `current_checkpoint: none`
 
 | kind | Meaning | allowed state |
 | --- | --- | --- |
+| instruction | Explicit user operating rule captured at any stage | proposed, accepted, retired |
 | context | Goal, scope, or project state | proposed, accepted, retired |
 | requirement | Binding request, constraint, acceptance condition | proposed, accepted, retired |
 | preference | User's chosen working or presentation preference | proposed, accepted, retired |
@@ -108,3 +110,19 @@ Use `language: en` by default or a chosen language tag such as `fa`. Translate p
 - **Unknown schema version:** read as context if safe, but do not publish with a writer that does not understand the version. Migrations need an explicit plan, preserved history, and a new compatible checkpoint.
 
 Host permissions, identity authentication, atomic filesystem operations, transport, and backups are outside the Markdown contract. Cooperation and an agreed single-writer publication process are required.
+
+## Instruction records and rules view
+
+Version 2 instructions require `x_authority: user`, `x_scope: project|task|session`, a concrete `x_applies_to`, and `x_change_type: issue|amend|revoke|clarify`. Project scope uses `all`; task/session scope names the target. These are separate literal values, not a combined string. A proposal by a contributor belongs in a decision, not a confirmed user instruction.
+
+Every instruction has nonempty `User wording` and `Applicability` sections and user evidence. Accepted instructions are confirmed, active, and critical. Proposed/disputed instructions remain active and critical while awaiting clarification. Retired instructions require confirmed revocation evidence, archived retention, and `revoke`; only retired instructions may use `revoke`. Amendments, clarifications, and revocations require parents. Never change an instruction record back into another kind to remove its protection.
+
+RULES has `Active instructions` columns **Instruction, Revision, State, Scope, Applies to, Validation, Rule**. Include exactly every selected instruction whose state is not retired, including proposed instructions visibly marked as such. Revision links target the same selections as INDEX; metadata and whitespace-normalized Summary text must match. This prevents accidental omission or stale duplicated wording. Retired instructions stay in INDEX and history.
+
+The `Pending instruction changes` table has **Instruction, Revision, Issue** and exactly mirrors instruction candidates in INDEX. Later files are found by the ordinary pending inventory; a direct new instruction still controls before publication. All scopes are shown; applicability must be checked before acting. Empty tables use a following `None.` paragraph. A version 2 brief has `Explicit user instructions` with a link to its checkpoint's RULES.md, even with no instructions.
+
+RULES is part of the immutable checkpoint, with matching schema, memory, checkpoint and parent IDs. START points to it. Its word count is separate from the brief target; compact mode must never omit rules to fit that target. Structural checks cannot prove user identity, assess scope intent, or establish that every chat message was captured.
+
+## Version 2 migration
+
+The validator reads versions 1 and 2. Preserve version 1 revisions and checkpoints. New publications use version 2; unchanged version 1 records may stay selected. Update the protocol, reference, and templates, review available user evidence, and create instruction revisions for operative explicit rules. An unsupported import remains proposed. Create a version 2 checkpoint with BRIEF, INDEX, RULES and the previous checkpoint as parent; carry all selections and dispositions forward. Replace START last with version 2 and all three links. Do not downgrade a version 2 publication chain or relabel an instruction as an ordinary record.

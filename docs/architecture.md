@@ -2,7 +2,7 @@
 
 ## Design target
 
-Transfer enough reliable context for another participant to resume useful work. Optimize for readable files, explicit provenance, inexpensive retrieval, and recoverable changes. The [source brief](../memory/sources/user-brief.fa.md) and [coverage table](requirements.md) define the requirements.
+Transfer enough reliable context for another participant to resume useful work. Optimize for readable files, explicit provenance, inexpensive retrieval, and recoverable changes. The [coverage table](requirements.md) defines the public requirements.
 
 There are three data layers:
 
@@ -12,7 +12,7 @@ There are three data layers:
 
 An agent follows this path:
 
-`START → PROTOCOL → current BRIEF → relevant INDEX rows → selected records → sources if needed`
+`START → PROTOCOL → current BRIEF and RULES → relevant INDEX rows → selected records → sources if needed`
 
 Before writing or relying on a potentially stale claim, it also checks for unpublished candidates. A new contribution follows:
 
@@ -28,7 +28,7 @@ Use ordinary headings, tables, and relative links. Metadata is a small Markdown 
 
 ## A2. Separate a brief from the revision index
 
-Every checkpoint contains exactly two publication files: `BRIEF.md` and `INDEX.md`. They carry the same memory and checkpoint IDs. Both are completed and validated before `START.md` points to them.
+Every checkpoint contains three publication files: `BRIEF.md`, `INDEX.md`, and `RULES.md`. They carry the same memory and checkpoint IDs. All three are completed and validated before `START.md` points to them.
 
 **Benefit:** a small-context agent reads the brief, then searches the index rather than loading history. The larger index records precise selections, including completed and archived material.
 
@@ -93,4 +93,12 @@ The starter includes its protocol, schema reference, and templates so a copied m
 
 ## Deliberate boundaries
 
-Version 1 has no background process, automatic identity discovery, authentication, distributed lock, automatic merge, token billing, or guaranteed model behavior. Git may provide an additional backup, but correct operation does not require it. The system supports cooperative agents and human review on files; its guarantees depend on that cooperation and reliable storage.
+Version 2 has no background process, automatic identity discovery, authentication, distributed lock, automatic merge, token billing, or guaranteed model behavior. Git may provide an additional backup, but correct operation does not require it. The system supports cooperative agents and human review on files; its guarantees depend on that cooperation and reliable storage.
+
+## A9. Explicit instructions have a permanent reading path
+
+Version 2 adds an `instruction` record kind and a `RULES.md` view inside each checkpoint. Instructions can arrive in any message, review, or handoff. They are captured before dependent work, carry a declared scope and source, and stay visible until an evidenced amendment or revocation changes them.
+
+The view repeats each selected non-retired instruction's summary and metadata for inexpensive retrieval. A validator checks exact coverage and text against the selected revisions. Details and original wording remain in records; a summary is never independent authority. A concise brief always points to the rules, including in compact mode.
+
+This costs one small publication file and an additional read. It prevents a late instruction from disappearing among ordinary findings or being omitted to meet a brief word target. Version 1 history remains readable; migration adds a new version 2 checkpoint without rewriting it.

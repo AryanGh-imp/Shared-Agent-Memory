@@ -2,13 +2,14 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 1 |
+| schema_version | 2 |
 | memory_id | unassigned |
 | current_checkpoint | none |
 | brief | none |
 | index | none |
+| rules | none |
 
-This is an uninitialized starter. It contains instructions and empty forms, not project facts.
+When current_checkpoint is none, this is an uninitialized starter containing instructions and empty forms. Once a checkpoint is selected, its linked brief supplies the project facts.
 
 Read [PROTOCOL.md](PROTOCOL.md) before using the memory. Follow its initialization steps, then replace the metadata above with the new memory ID and links to the first completed checkpoint. Read [REFERENCE.md](REFERENCE.md) when creating or validating files.
 

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 1 |
+| schema_version | 2 |
 | memory_id | <memory-id> |
 | record_id | <record-id> |
 | revision_id | <revision-id> |

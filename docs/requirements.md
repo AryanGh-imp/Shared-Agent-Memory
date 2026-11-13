@@ -1,6 +1,6 @@
 # Requirements and acceptance coverage
 
-The [original Persian brief](../memory/sources/user-brief.fa.md) is the primary source. The following is an English normalization, not a new user request. The user delegated architecture and implementation choices; individual choices below are the implementing agent's decisions.
+This table defines the public acceptance contract for the portable kit. Private project briefs and development conversations are not distributed.
 
 | ID | Requirement | Implementation | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -25,4 +25,7 @@ The [original Persian brief](../memory/sources/user-brief.fa.md) is the primary 
 | R19 | Handle concurrent updates and interruptions reliably | Fresh candidate paths, one publisher, base recheck, conflict review | Fork, stale-base, partial-write and torn-pointer rejection scenarios |
 | R20 | Explain architecture choices and test agent instructions | Decision document, portable protocol, acceptance scenarios | Published validation report with explicit testing limits |
 
-“Acceptance evidence” describes what should be checked. Actual results and remaining limits are recorded separately in the [validation report](../memory/sources/validation-report.md).
+| R21 | Capture explicit instructions throughout work, not only at setup | Instruction revisions, scoped RULES view, per-message capture and pre-action checks | Issue, amend, revoke, conflict, and late-arrival tests |
+| R22 | Keep development context out of publication | Ignore rules, explicit staging, public-only docs and synthetic examples | Staged-tree and full-history review |
+
+“Acceptance evidence” describes what should be checked. Actual results and remaining limits are recorded separately in the [validation report](validation-report.md).
