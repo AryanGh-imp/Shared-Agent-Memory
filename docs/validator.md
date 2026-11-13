@@ -1150,7 +1150,16 @@ def readability_test(fixture):
                 path = cp / name
                 path.write_text(read(path).replace("[Fixture Planner]", "[Equal display name]").replace("[Fixture Builder]", "[Equal display name]"), encoding="utf-8")
     run("equal display names preserve distinct canonical identities", same_display_name, verify=lambda result, root: need(result["agents"] == 2, "identities collapsed"))
-    run("last recorded attribution matches source", verify=lambda result, root: need("Fixture Builder" in read(view(root, "DIRECTORY.md")) and "Fixture Planner" in read(view(root, "OVERVIEW.md")), "readable actors missing"))
+    run("participant directory exposes both local names", verify=lambda result, root: need("Fixture Builder" in read(view(root, "DIRECTORY.md")) and "Fixture Planner" in read(view(root, "DIRECTORY.md")), "readable actors missing"))
+    def performer_attribution(result, root):
+        columns = ["Record", "Revision", "Kind", "State", "Validation", "Retention", "Priority", "Title"]
+        row = next(row for row in table(read(view(root, "INDEX.md")), "Selected records", columns) if row[-1] == "Sample titles were preserved")
+        path = local_target(view(root, "INDEX.md"), LINK.fullmatch(row[1]).group(2))[0]
+        data, text = meta(path, "record")
+        evidence = table(text, "Evidence and attribution", ["Source / locator", "Supports", "Originator / performer", "Source time"])
+        need(any(row[2] == "Fixture Builder (performer and recorder)" for row in evidence), "selected finding attributes its performer incorrectly")
+        need(data["parents"] != "none" and "does not claim a new test run" in text, "attribution correction lost its history or scope")
+    run("selected finding preserves corrected performer and history", verify=performer_attribution)
     return results
 
 
