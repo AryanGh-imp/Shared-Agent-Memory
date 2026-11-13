@@ -1,26 +1,25 @@
-# <Short record title>
+# `<Short record title>`
 
 ## Summary
 
 Write the complete current statement in a few sentences. Separate observed results, secondhand reports, hypotheses, and proposed work.
-
 
 ## Metadata
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| record_id | <record-id> |
-| revision_id | <revision-id> |
-| kind | <kind> |
-| state | <state> |
-| validation | <validation> |
+| memory_id | `<memory-id>` |
+| record_id | `<record-id>` |
+| revision_id | `<revision-id>` |
+| kind | `<kind>` |
+| state | `<state>` |
+| validation | `<validation>` |
 | retention | active |
 | priority | normal |
 | parents | none |
-| agent_id | <writer-agent-id> |
-| session_id | <writer-session-id> |
+| agent_id | `<writer-agent-id>` |
+| session_id | `<writer-session-id>` |
 | recorded_at | unknown |
 | change_reason | Initial capture. |
 
@@ -28,7 +27,7 @@ Write the complete current statement in a few sentences. Separate observed resul
 
 | Source / locator | Supports | Originator / performer | Source time |
 | --- | --- | --- | --- |
-| unknown | <what is or is not supported> | unknown | unknown |
+| unknown | `<what is or is not supported>` | unknown | unknown |
 
 ## Details
 

@@ -23,35 +23,3 @@ Use the [versioning policy](versioning.md) and [changelog](../CHANGELOG.md) for 
 Before tagging, confirm the repository destination, access policy, license choice, and release notes with the maintainer's existing instructions. This kit does not supply an assumed license grant. A release/version label in Markdown is not evidence of a GitHub publication. Create the matching tag and hosted release only as part of an authorized publication.
 
 Commit messages should explain the product change and its reason. Include validation when it helps review; omit session narration, personal installation details, and tool-authorship claims. Reword unpublished local history only after a recoverable backup, preserving trees, author identity, ordering and parent relationships. Shared history requires coordinated handling and must not be force-pushed without authorization.
-
-## Initial 0.1.0 release
-
-Use the [versioning policy](versioning.md) and [changelog](../CHANGELOG.md) for the release description. The public product version is 0.1.0; the current file schema is 3. Keep relative documentation links intact when publishing the repository. The documentation home is [docs/README.md](README.md).
-
-Before tagging, confirm the repository destination, access policy, license choice, and release notes with the maintainer's existing instructions. This kit does not supply an assumed license grant. A release/version label in Markdown is not evidence of a GitHub publication. Create the matching tag and hosted release only as part of an authorized publication.
-
-Commit messages should explain the product change and its reason. Include validation when it helps review; omit session narration, personal installation details, and tool-authorship claims. Reword unpublished local history only after a recoverable backup, preserving trees, author identity, ordering and parent relationships. Shared history requires coordinated handling and must not be force-pushed without authorization.
-
-## Initial 0.1.0 release
-
-Use the [versioning policy](versioning.md) and [changelog](../CHANGELOG.md) for the release description. The public product version is 0.1.0; the current file schema is 3. Keep relative documentation links intact when publishing the repository. The documentation home is [docs/README.md](README.md).
-
-Before tagging, confirm the repository destination, access policy, license choice, and release notes with the maintainer's existing instructions. This kit does not supply an assumed license grant. A release/version label in Markdown is not evidence of a GitHub publication. Create the matching tag and hosted release only as part of an authorized publication.
-
-Commit messages should explain the product change and its reason. Include validation when it helps review; omit session narration, personal installation details, and tool-authorship claims. Reword unpublished local history only after a recoverable backup, preserving trees, author identity, ordering and parent relationships. Shared history requires coordinated handling and must not be force-pushed without authorization.
-
-## Initial 0.1.0 release
-
-Use the [versioning policy](versioning.md) and [changelog](../CHANGELOG.md) for the release description. The public product version is 0.1.0; the current file schema is 3. Keep relative documentation links intact when publishing the repository. The documentation home is [docs/README.md](README.md).
-
-Before tagging, confirm the repository destination, access policy, license choice, and release notes with the maintainer's existing instructions. This kit does not supply an assumed license grant. A release/version label in Markdown is not evidence of a GitHub publication. Create the matching tag and hosted release only as part of an authorized publication.
-
-Commit messages should explain the product change and its reason. Include validation when it helps review; omit session narration, personal installation details, and tool-authorship claims. Reword unpublished local history only after a recoverable backup, preserving trees, author identity, ordering and parent relationships. Shared history requires coordinated handling and must not be force-pushed without authorization.
-
-## Initial 0.1.0 release
-
-Use the [versioning policy](versioning.md) and [changelog](../CHANGELOG.md) for the release description. The public product version is 0.1.0; the current file schema is 3. Keep relative documentation links intact when publishing the repository. The documentation home is [docs/README.md](README.md).
-
-Before tagging, confirm the repository destination, access policy, license choice, and release notes with the maintainer's existing instructions. This kit does not supply an assumed license grant. A release/version label in Markdown is not evidence of a GitHub publication. Create the matching tag and hosted release only as part of an authorized publication.
-
-Commit messages should explain the product change and its reason. Include validation when it helps review; omit session narration, personal installation details, and tool-authorship claims. Reword unpublished local history only after a recoverable backup, preserving trees, author identity, ordering and parent relationships. Shared history requires coordinated handling and must not be force-pushed without authorization.

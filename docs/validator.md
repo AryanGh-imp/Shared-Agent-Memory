@@ -5,10 +5,12 @@ This Python 3.10+ standard-library program audits the file contract without modi
 Copy the single Python block below to a temporary file outside the project, for example `validate_memory.py`, and run:
 
 ```text
-python /path/to/validate_memory.py memory starter/memory examples/two-agent-handoff/memory --self-test examples/two-agent-handoff/memory --bootstrap-test starter/memory --instruction-test examples/two-agent-handoff/memory --readability-test examples/readable-handoff/memory --package .
+python /path/to/validate_memory.py memory starter/memory examples/two-agent-handoff/memory --self-test examples/two-agent-handoff/memory --bootstrap-test starter/memory --instruction-test examples/two-agent-handoff/memory --readability-test examples/readable-handoff/memory --package . --package-test .
 ```
 
-Paths are relative to your working directory. `--package` checks the public path allowlist, Markdown files and the repository `.gitignore` (private local memory and editor directories are excluded). Add `--tracked` to audit the actual Git inventory. It checks common privacy patterns and that ordinary local Markdown links resolve, including filename case and heading anchors. Template placeholders and links inside code blocks are excluded. It does not contact external URLs or implement every Markdown extension.
+`--package-test` requires Git and exercises staged-content regressions in a disposable repository. It does not modify your index or Git configuration. The bootstrap test fills the copied forms in place with explicit test content, preserves section order, and generates the two views. It does not simulate an agent or prove the semantic quality of completed forms.
+
+Paths are relative to your working directory. `--package` checks the public path allowlist, Markdown files and the repository `.gitignore` (private local memory and editor directories are excluded). Add `--tracked` to audit the staged Git index blobs in an isolated temporary snapshot. It checks the exact proposed commit, even when working files differ, and rejects unresolved index entries and non-regular files. Run it from the repository root. It checks common privacy patterns and that ordinary local Markdown links resolve, including filename case and heading anchors. Package checks also reject duplicate headings, repeated long prose blocks, duplicate rows and malformed tables outside fenced code, and verify synchronized protocol, reference, templates and registry guides. These editorial checks follow this kit's conventions; they are not a complete Markdown parser. Template placeholder links and links inside code blocks are excluded. It does not contact external URLs or implement every Markdown extension.
 
 The program checks structure, declared attribution, history and selections. It cannot authenticate an author, prove a publication lock, judge semantic evidence, detect every contradiction, measure exact tokens, or test a model's instruction-following behavior. A structurally valid candidate remains a candidate until published. Inspect reported pending revisions before relying on changed information. Unpublished checkpoint folders are reported separately; a folder's presence never proves publication. A publisher-grant mismatch is flagged for human review because coordinated recovery may legitimately replace an unavailable publisher, and the validator cannot authenticate that authority.
 
@@ -82,9 +84,13 @@ def first_table(text, marker):
         start = lines.index(marker)
     except ValueError:
         raise Invalid(f"missing table/section: {marker}")
+    if marker.startswith("#"):
+        start += 1
     while start < len(lines) and not lines[start].startswith("|"):
+        need(not lines[start].startswith("#"), f"missing table after {marker}")
         start += 1
     need(start + 1 < len(lines), f"missing table after {marker}")
+    need(lines[start].rstrip().endswith("|") and lines[start + 1].rstrip().endswith("|"), "unclosed table header")
     header = cells(lines[start])
     separator = cells(lines[start + 1])
     need(len(separator) == len(header) and all(re.fullmatch(r":?-{3,}:?", x) for x in separator), "invalid table separator")
@@ -92,6 +98,7 @@ def first_table(text, marker):
     for line in lines[start + 2:]:
         if not line.startswith("|"):
             break
+        need(line.rstrip().endswith("|"), "unclosed table row")
         row = cells(line)
         need(len(row) == len(header), f"invalid table row: {line}")
         rows.append(row)
@@ -101,6 +108,7 @@ def first_table(text, marker):
 def meta(path, kind):
     text = read(path)
     need(text.rstrip().endswith(FOOTER), f"incomplete file: {path}")
+    need(sum(cells(line) == ["Field", "Value"] for line in markdown_lines(text) if line.startswith("|")) == 1, f"expected one metadata table: {path}")
     header, rows = first_table(text, "| Field | Value |")
     need(header == ["Field", "Value"], f"invalid metadata header: {path}")
     keys = [row[0] for row in rows]
@@ -142,7 +150,7 @@ def table(text, heading, expected):
 
 
 def prose(text):
-    text = re.sub(r"(?ms)^```[^\n]*\n.*?^```\s*$", "", text)
+    text = "\n".join(markdown_lines(text))
     return re.sub(r"`[^`\n]*`", "", text)
 
 
@@ -293,6 +301,9 @@ def audit(root):
     if start["schema_version"] in {"2", "3"}:
         for name in ("templates/instruction.md", "templates/rules.md"):
             read(root / name)
+    if start["schema_version"] == "3":
+        for name in ("templates/overview.md", "templates/directory.md"):
+            read(root / name)
     if start["current_checkpoint"] == "none":
         need(start["memory_id"] == "unassigned" and start["brief"] == start["index"] == "none", "invalid uninitialized starter")
         need(not any((root / "records").glob("*/*.md")) and not any((root / "checkpoints").glob("*/*.md")) and not any(p.name != "README.md" for p in (root / "agents").glob("*.md")) and not any(p.name != "README.md" for p in (root / "sessions").glob("*.md")), "starter hides structured project data")
@@ -343,7 +354,7 @@ def audit(root):
         for heading in ("Summary", "Details", "Related records"):
             need("## " + heading + "\n" in text, f"missing record section: {vid}: {heading}")
         if data["schema_version"] == "3":
-            need(text.index("## Summary\n") < text.index("| Field | Value |") and "## Metadata\n\n| Field | Value |" in text, "schema 3 record needs a separate summary before metadata")
+            need(text.index("## Summary\n") < text.index("| Field | Value |") and re.search(r"(?m)^## Metadata\n(?:[ \t]*\n)*\| Field \| Value \|", text) is not None, "schema 3 record needs a separate summary before metadata")
         evidence = table(text, "Evidence and attribution", ["Source / locator", "Supports", "Originator / performer", "Source time"])
         need(evidence and all(all(cell for cell in row) for row in evidence), f"missing evidence fields: {vid}")
         if data["validation"] == "confirmed" or (data["kind"] in {"action", "task"} and data["state"] == "done"):
@@ -458,35 +469,218 @@ def audit(root):
     return {"root": str(root), "initialized": True, "schema_version": start["schema_version"], "checkpoint": current, "agents": len(agents), "sessions": len(sessions), "records": len(cp["selected"]), "revisions": len(records), "checkpoints": len(checkpoints), "pending": sorted(pending), "unlisted_pending": sorted(pending - cp["pending"]), "unpublished_checkpoints": unpublished_checkpoints, "publisher_reviews_required": sorted(publisher_reviews), "active_instructions": cp["instruction_count"], "rules_words": cp["rules_words"], "legacy_schema": start["schema_version"] == "1", "brief_words": cp["words"], "word_target_exceeded": cp["words"] > target, "links": check_links(root)}
 
 
+def markdown_lines(text):
+    """Return non-fenced lines, retaining line numbers and inline code."""
+    fence = None
+    result = []
+    for line in text.splitlines():
+        match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if match and match[1][0] == fence[0] and len(match[1]) >= len(fence) and not match[2].strip():
+                fence = None
+            result.append("")
+        elif match:
+            fence = match[1]
+            result.append("")
+        else:
+            result.append(line)
+    return result
+
+
+def check_editorial(text, label):
+    """Check this kit's Markdown conventions, not arbitrary Markdown syntax."""
+    lines = markdown_lines(text)
+    headings, paragraphs = set(), set()
+    for line in lines:
+        if re.match(r"^#{1,6} ", line):
+            heading = normalized(line)
+            need(heading not in headings, f"duplicate heading: {label}: {heading}")
+            headings.add(heading)
+    for block in re.split(r"\n\s*\n", "\n".join(lines)):
+        value = normalized(block)
+        if len(value) < 120 or any(line.lstrip().startswith(("|", "#", "<!--")) for line in block.splitlines()):
+            continue
+        need(value not in paragraphs, f"duplicate paragraph: {label}")
+        paragraphs.add(value)
+    index = 0
+    while index < len(lines):
+        if not lines[index].startswith("|"):
+            index += 1
+            continue
+        start = index
+        while index < len(lines) and lines[index].startswith("|"):
+            index += 1
+        block = lines[start:index]
+        need(all(line.rstrip().endswith("|") for line in block), f"unclosed table row: {label}:{start + 1}")
+        header = cells(block[0])
+        need(len(block) >= 2 and len(header) >= 2, f"orphan table: {label}:{start + 1}")
+        separator = cells(block[1])
+        need(len(separator) == len(header) and all(re.fullmatch(r":?-{3,}:?", x) for x in separator), f"orphan or invalid table: {label}:{start + 1}")
+        seen = set()
+        for line in block[2:]:
+            row = tuple(cells(line))
+            need(len(row) == len(header), f"table width mismatch: {label}:{start + 1}")
+            need(row not in seen, f"duplicate table row: {label}:{start + 1}")
+            seen.add(row)
+
+
+def git_command(root, *args, input=None):
+    return subprocess.run(["git", "--no-optional-locks", "-c", "safe.directory=" + str(root), "-C", str(root), *args], input=input, capture_output=True, check=True).stdout
+
+
+def index_snapshot(root, destination):
+    """Read one index inventory and its immutable blobs; never read worktree data."""
+    top = Path(git_command(root, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+    need(top == root.resolve(), "--tracked requires the repository root")
+    entries, seen = [], set()
+    for entry in git_command(root, "ls-files", "--stage", "-z").split(b"\0"):
+        if not entry:
+            continue
+        info, raw_name = entry.split(b"\t", 1)
+        mode, oid, stage = info.decode("ascii").split()
+        name = raw_name.decode("utf-8")
+        parts = name.split("/")
+        need(stage == "0", "unmerged index entry")
+        need(mode in {"100644", "100755"}, "unsupported index file mode: " + name)
+        need(all(part and part not in {".", ".."} and not part.endswith((" ", ".")) and not re.search(r'[\\:<>"|?*\x00-\x1f]', part) for part in parts), "unsafe index path")
+        need(all(not re.fullmatch(r"(?i)(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", part) for part in parts), "nonportable index path")
+        need(name.casefold() not in seen, "case-colliding index paths")
+        seen.add(name.casefold())
+        entries.append((name, oid))
+    need(entries, "empty public index")
+    payload = git_command(root, "cat-file", "--batch", input=b"".join(oid.encode("ascii") + b"\n" for _, oid in entries))
+    cursor = 0
+    for name, oid in entries:
+        end = payload.index(b"\n", cursor)
+        actual, kind, size = payload[cursor:end].decode("ascii").split()
+        need(actual == oid and kind == "blob", "invalid index blob")
+        size = int(size)
+        cursor = end + 1
+        content = payload[cursor:cursor + size]
+        need(len(content) == size and payload[cursor + size:cursor + size + 1] == b"\n", "truncated index blob")
+        path = destination / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        cursor += size + 1
+    need(cursor == len(payload), "unexpected index blob output")
+
+
 def package_audit(root, tracked=False):
     root = Path(os.path.abspath(root))
     if tracked:
-        output = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
-        files = [root / name.decode("utf-8") for name in output.split(b"\0") if name]
-    else:
-        files = [p for p in root.rglob("*") if p.is_file() and p.relative_to(root).parts[0] not in {".git", ".idea", ".vscode", "memory", "private", "local"}]
+        with tempfile.TemporaryDirectory(prefix="shared-memory-index-") as temp:
+            snapshot = Path(temp)
+            index_snapshot(root, snapshot)
+            result = package_audit(snapshot)
+            result["inventory"] = "Git index blobs"
+            return result
+    files = [p for p in root.rglob("*") if p.is_file() and p.relative_to(root).parts[0] not in {".git", ".idea", ".vscode", "memory", "private", "local"}]
     allowed_roots = {"README.md", "AGENTS.md", "CHANGELOG.md", ".gitignore", "docs", "starter", "examples"}
     for path in files:
         rel = path.relative_to(root)
+        need(not any(part.is_symlink() for part in [path, *path.parents] if part != root and part.is_relative_to(root)), "public symlink: " + rel.as_posix())
         need(rel.parts[0] in allowed_roots, "unexpected public path: " + rel.as_posix())
         need(path.suffix == ".md" or rel.as_posix() == ".gitignore", "non-Markdown deliverable: " + rel.as_posix())
         need(not path.name.endswith(".fa.md"), "private language file in public tree")
         content = read(path)
         need(not re.search(r"[\u0600-\u06ff]", content), "non-English fixture or private text: " + rel.as_posix())
         need(not re.search(r"(?i)([A-Z]:[/\\]Users[/\\]|/home/[A-Za-z0-9_]|/Users/[A-Za-z0-9_]|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})", content), "potential private data: " + rel.as_posix())
+        if path.suffix == ".md":
+            check_editorial(content, rel.as_posix())
         if path.suffix == ".md" and "templates" not in rel.parts:
             for _, href in LINK.findall(prose(content)):
                 target = local_target(path, href)
                 if target:
                     dest, anchor = target
-                    if tracked:
-                        need(dest in files, "public link points to an untracked file: " + rel.as_posix())
                     need(dest.is_relative_to(root), "public link leaves package: " + rel.as_posix())
                     need(dest.relative_to(root).parts[0] in allowed_roots, "public link enters private area: " + rel.as_posix())
-                    need(exact_path(dest, root), "broken public link: " + rel.as_posix())
+                    need(dest in files and exact_path(dest, root), "broken public link or target outside inventory: " + rel.as_posix())
                     if anchor:
                         need(anchor in heading_anchors(prose(read(dest))), "broken public anchor: " + rel.as_posix())
-    return {"public_files": len(files), "inventory": "tracked" if tracked else "working tree", "privacy_pattern_scan": "passed; manual review also required"}
+    portable = ["PROTOCOL.md", "REFERENCE.md", "agents/README.md", "sessions/README.md"]
+    portable += ["templates/" + name + ".md" for name in ("agent", "session", "record", "instruction", "brief", "index", "rules", "overview", "directory")]
+    for name in portable:
+        source = read(root / "starter/memory" / name)
+        for example in ("two-agent-handoff", "readable-handoff"):
+            need(read(root / "examples" / example / "memory" / name) == source, "portable copy differs: " + example + "/" + name)
+    return {"public_files": len(files), "inventory": "working tree", "editorial_checks": "passed", "portable_copies": "passed", "privacy_pattern_scan": "passed; manual review also required"}
+
+
+def package_test(package):
+    """Regression tests for editorial errors and actual staged content, in isolation."""
+    results = []
+
+    def check(name, action, expected=None):
+        try:
+            action()
+        except Invalid as error:
+            need(expected is not None and expected in str(error), f"{name}: unexpected rejection: {error}")
+        else:
+            need(expected is None, name + ": invalid input accepted")
+        results.append({"test": name, "result": "passed"})
+
+    paragraph = "A saved checkpoint records participants, tasks, decisions and evidence so later readers can resume work with the required context."
+    check("repeated README section rejected", lambda: check_editorial("## Example\n\n" + paragraph + "\n\n## Example\n", "README"), "duplicate heading")
+    check("repeated paragraph rejected", lambda: check_editorial(paragraph + "\n\n" + paragraph, "README"), "duplicate paragraph")
+    check("wrapped repeated paragraph rejected", lambda: check_editorial(paragraph + "\n\n" + paragraph.replace(", ", ",\n"), "README"), "duplicate paragraph")
+    table_text = "| ID | Requirement |\n| --- | --- |\n| R23 | Readable names |\n"
+    check("duplicated requirement row rejected", lambda: check_editorial(table_text + "| R23 | Readable names |\n", "requirements"), "duplicate table row")
+    check("detached requirement rows rejected", lambda: check_editorial(table_text + "\n| R24 | Saved state |\n| R25 | Versioning |\n", "requirements"), "orphan or invalid table")
+    check("table column mismatch rejected", lambda: check_editorial(table_text + "| R24 |\n", "requirements"), "table width")
+    check("unclosed table rejected", lambda: check_editorial(table_text + "| R24 | Saved state\n", "requirements"), "unclosed table")
+    check("fenced examples excluded", lambda: check_editorial("```md\n## Same\n## Same\n| orphan |\n```\n~~~md\n## Same\n## Same\n~~~\n", "example"))
+    check("same rows in different tables allowed", lambda: check_editorial(table_text + "\n## Separate view\n\n" + table_text, "views"))
+    check("missing section table cannot borrow next table", lambda: first_table("## Missing\n\nNone.\n\n## Present\n\n" + table_text, "## Missing"), "missing table")
+    check("extra blank lines before a section table accepted", lambda: first_table("## Present\n\n\n" + table_text, "## Present"))
+
+    with tempfile.TemporaryDirectory(prefix="shared-memory-package-test-") as temp:
+        root = Path(temp) / "package"
+        root.mkdir()
+        for name in ("README.md", "AGENTS.md", "CHANGELOG.md", ".gitignore", "docs", "starter", "examples"):
+            source = Path(package) / name
+            if source.is_dir():
+                shutil.copytree(source, root / name)
+            else:
+                shutil.copyfile(source, root / name)
+        git_command(root, "init", "-q")
+        git_command(root, "add", "--", ".")
+        form = root / "starter/memory/templates/record.md"
+        form_original = read(form)
+        form.write_text(form_original.replace("## Metadata\n", "## Data\n"), encoding="utf-8")
+        check("bootstrap detects broken template section boundary", lambda: bootstrap_test(root / "starter/memory"), "separate summary")
+        form.write_text(form_original.replace("## Evidence and attribution\n", "## Evidence\n"), encoding="utf-8")
+        check("bootstrap detects missing template evidence section", lambda: bootstrap_test(root / "starter/memory"), "missing section")
+        form.write_text(form_original, encoding="utf-8")
+        readme = root / "README.md"
+        original = read(readme)
+        check("actual staged public package accepted", lambda: package_audit(root, True))
+        readme.write_text(original + "\n" + original, encoding="utf-8")
+        git_command(root, "add", "--", "README.md")
+        readme.write_text(original, encoding="utf-8")
+        check("staged duplicate cannot hide behind clean worktree", lambda: package_audit(root, True), "duplicate heading")
+        git_command(root, "add", "--", "README.md")
+        readme.write_text(original + "\n" + original, encoding="utf-8")
+        check("unstaged duplicate does not change index audit", lambda: package_audit(root, True))
+        readme.write_text(original + "\nContact " + "review" + "@" + "example.invalid" + "\n", encoding="utf-8")
+        git_command(root, "add", "--", "README.md")
+        readme.write_text(original, encoding="utf-8")
+        check("staged private pattern cannot hide behind clean worktree", lambda: package_audit(root, True), "potential private data")
+        readme.write_text(original + "\n[Not staged](docs/not-staged.md)\n", encoding="utf-8")
+        (root / "docs/not-staged.md").write_text("# Untracked target\n", encoding="utf-8")
+        git_command(root, "add", "--", "README.md")
+        check("index link cannot use an untracked target", lambda: package_audit(root, True), "target outside inventory")
+        readme.write_text(original, encoding="utf-8")
+        git_command(root, "add", "--", "README.md")
+        copy = root / "examples/readable-handoff/memory/PROTOCOL.md"
+        copy.write_text(read(copy) + "\nUnexpected drift.\n", encoding="utf-8")
+        git_command(root, "add", "--", str(copy.relative_to(root)))
+        check("portable protocol drift rejected", lambda: package_audit(root, True), "portable copy differs")
+        shutil.copyfile(root / "starter/memory/PROTOCOL.md", copy)
+        git_command(root, "add", "--", str(copy.relative_to(root)))
+        oid = git_command(root, "hash-object", "-w", "--stdin", input=b"README.md").decode().strip()
+        git_command(root, "update-index", "--add", "--cacheinfo", "120000," + oid + ",docs/symlink.md")
+        check("staged symlink rejected before materialization", lambda: package_audit(root, True), "unsupported index file mode")
+    return results
 
 
 def self_test(fixture):
@@ -643,7 +837,7 @@ def self_test(fixture):
 
 
 def bootstrap_test(starter):
-    """Initialize a separate memory using only the copied starter forms."""
+    """Initialize a disposable memory using template metadata and authored test bodies."""
     need(not audit(starter)["initialized"], "bootstrap test needs an uninitialized starter")
     with tempfile.TemporaryDirectory(prefix="shared-memory-bootstrap-") as temp:
         root = Path(temp) / "memory"
@@ -655,13 +849,19 @@ def bootstrap_test(starter):
             _, rows = first_table(source, "| Field | Value |")
             fields = dict(rows)
             fields.update({"memory_id": ids["mem"], **values})
-            text = "# " + title + "\n\n| Field | Value |\n| --- | --- |\n"
-            text += "".join("| " + key + " | " + value + " |\n" for key, value in fields.items())
-            text += "\n" + body + "\n\n" + FOOTER + "\n"
-            if name in {"record", "instruction"}:
-                summary = "## Summary\n\n" + section(body, "Summary")
-                text = text.replace(summary + "\n\n", "")
-                text = text.replace("| Field | Value |", summary + "\n\n## Metadata\n\n| Field | Value |", 1)
+            need(len(fields) == len(rows), "duplicate template metadata")
+            text = re.sub(r"(?m)^# .+$", "# " + title, source, count=1)
+            for key, value in fields.items():
+                pattern = r"(?m)^\| " + re.escape(key) + r" \|.*$"
+                text, count = re.subn(pattern, lambda match: "| " + key + " | " + value + " |", text)
+                need(count == 1, "missing or duplicate template field: " + key)
+            for heading in re.findall(r"(?m)^## (.+)$", body):
+                # Preserve the form's section order and require the actual form heading.
+                section(text, heading)
+                pattern = r"(?ms)^## " + re.escape(heading) + r"\n.*?(?=^## |" + re.escape(FOOTER) + r"|\Z)"
+                text = re.sub(pattern, lambda match: "## " + heading + "\n\n" + section(body, heading) + "\n\n", text, count=1)
+            text = re.sub(r"(?m)^`<A short introduction:.*>`$", title + ".", text)
+            need(not re.search(r"<[^>]+>", text.replace(FOOTER, "")), "unfilled template placeholder")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
@@ -1054,6 +1254,22 @@ def readability_test(fixture):
         patch(path, data + "\n", "")
 
     run("portable schema 3 snapshot")
+
+    run("overview template required", lambda r: (r / "templates/overview.md").unlink(), "missing file")
+    run("directory template required", lambda r: (r / "templates/directory.md").unlink(), "missing file")
+    def duplicate_metadata(root):
+        path = next(root.glob("records/*/*.md"))
+        patch(path, FOOTER, "| Field | Value |\n| --- | --- |\n| schema_version | 1 |\n\n" + FOOTER)
+    run("second conflicting metadata table rejected", duplicate_metadata, "one metadata table")
+    def spaced_duplicate_metadata(root):
+        path = next(root.glob("records/*/*.md"))
+        patch(path, FOOTER, "| Field  | Value |\n| --- | --- |\n| schema_version | 1 |\n\n" + FOOTER)
+    run("second metadata table with different spacing rejected", spaced_duplicate_metadata, "one metadata table")
+    def spaced_metadata(root):
+        path = next(root.glob("records/*/*.md"))
+        patch(path, "## Metadata\n\n", "## Metadata\n\n\n")
+    run("extra blank lines before metadata accepted", spaced_metadata)
+
     run("missing overview rejected", lambda r: view(r, "OVERVIEW.md").unlink(), "missing file")
     run("missing directory rejected", lambda r: view(r, "DIRECTORY.md").unlink(), "missing file")
     run("mismatched overview checkpoint rejected", lambda r: field(view(r, "OVERVIEW.md"), "parent_checkpoint", "none"), "view checkpoint mismatch")
@@ -1169,16 +1385,20 @@ def main():
     parser.add_argument("--self-test", type=Path)
     parser.add_argument("--bootstrap-test", type=Path)
     parser.add_argument("--package", type=Path)
+    parser.add_argument("--package-test", type=Path)
     parser.add_argument("--tracked", action="store_true")
     parser.add_argument("--instruction-test", type=Path)
     parser.add_argument("--readability-test", type=Path)
     args = parser.parse_args()
-    need(args.roots or args.self_test or args.bootstrap_test or args.package or args.instruction_test or args.readability_test, "supply a memory root or a check option")
+    need(args.roots or args.self_test or args.bootstrap_test or args.package or args.instruction_test or args.readability_test or args.package_test, "supply a memory root or a check option")
     result = {"memories": [audit(root) for root in args.roots]}
     if args.self_test:
         result["self_tests"] = self_test(args.self_test)
     if args.bootstrap_test:
         result["bootstrap_test"] = bootstrap_test(args.bootstrap_test)
+    need(not args.tracked or args.package, "--tracked requires --package")
+    if args.package_test:
+        result["package_tests"] = package_test(args.package_test)
     if args.package:
         result["package"] = package_audit(args.package, args.tracked)
     if args.instruction_test:

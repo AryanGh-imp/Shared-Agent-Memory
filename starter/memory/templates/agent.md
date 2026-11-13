@@ -1,13 +1,13 @@
-# Participant: <local display name>
+# Participant: `<local display name>`
 
-<A short introduction: local name and the purpose of this registration. Do not claim a provider identity.>
+`<A short introduction: local name and the purpose of this registration. Do not claim a provider identity.>`
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| agent_id | <agent-id> |
-| local_display_name | <locally assigned name> |
+| memory_id | `<memory-id>` |
+| agent_id | `<agent-id>` |
+| local_display_name | `<locally assigned name>` |
 | registered_at | unknown |
 | registered_by | self |
 | identity_basis | Locally assigned identity; no platform identity inferred. |

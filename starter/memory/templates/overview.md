@@ -1,12 +1,12 @@
-# <Project name> - overview
+# `<Project name>` - overview
 
 Last recorded state; not live activity. Read [BRIEF.md](BRIEF.md), [RULES.md](RULES.md), and [INDEX.md](INDEX.md).
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| checkpoint_id | <checkpoint-id> |
+| memory_id | `<memory-id>` |
+| checkpoint_id | `<checkpoint-id>` |
 | parent_checkpoint | none |
 
 ## Work

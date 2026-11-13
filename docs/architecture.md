@@ -109,36 +109,4 @@ The overview lists selected work, owners, changes from the parent, and pending r
 
 Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
 
-This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
-
-## A10. Readable views belong to the checkpoint
-
-The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
-
-Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
-
-This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
-
-## A10. Readable views belong to the checkpoint
-
-The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
-
-Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
-
-This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
-
-## A10. Readable views belong to the checkpoint
-
-The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
-
-Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
-
-This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
-
-## A10. Readable views belong to the checkpoint
-
-The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
-
-Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
-
-This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
+This adds two publication files without a runtime. Readers check their headers and links for checkpoint consistency. Loading the complete view bodies is optional; a compact agent reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.

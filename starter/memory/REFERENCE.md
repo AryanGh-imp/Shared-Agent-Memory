@@ -19,7 +19,7 @@ memory/
 
 Actual IDs use a prefix and a full UUID version 4, for example `agt-2c3568b2-0b38-4d6d-91b4-9e883f619a42`. Prefixes are `mem`, `agt`, `ses`, `rec`, `rev`, and `cp`. Mint IDs with the host's UUID facility or receive unique IDs from the coordinator; check for an existing path and never overwrite on collision. IDs are scoped to the memory instance. Two independent memories may not be silently merged.
 
-Metadata is the first `Field | Value` table in the file. Keys are unique and stable. Use plain IDs, comma-and-space-separated parent IDs, and the exact enum strings below. Do not put multiline text or unescaped `|` characters in table cells. Use `none` only for a known empty relationship, and `unknown` for unavailable information. Placeholders in `templates` must be replaced before publication. Additional information belongs in body sections or `x_` extension fields; required keys retain their meaning.
+Metadata is the single `Field | Value` table in the file; a second metadata table is invalid. Keys are unique and stable. Use plain IDs, comma-and-space-separated parent IDs, and the exact enum strings below. Do not put multiline text or unescaped `|` characters in table cells. Use `none` only for a known empty relationship, and `unknown` for unavailable information. Placeholders in `templates` must be replaced before publication. Backticks keep angle-bracket placeholders visible in Markdown; replace the entire marked placeholder, including its backticks and angle brackets, with the plain value. Rewrite instructional body text for the actual record. Additional information belongs in body sections or `x_` extension fields; required keys retain their meaning.
 
 Every completed identity, session, revision, checkpoint file, and `START.md` ends with `<!-- shared-memory:complete -->`. The footer detects an ordinary interrupted write; it is not a checksum or security boundary. Protocol, reference, template, and source documents do not require this footer.
 
@@ -126,7 +126,7 @@ RULES is part of the immutable checkpoint, with matching schema, memory, checkpo
 
 ## Version 2 migration
 
-Historical schema 2 migration introduced the rules view. The current validator reads schemas 1, 2 and 3. Preserve schema 1 revisions and checkpoints. A historical schema 2 checkpoint may select unchanged schema 1 records; new publications now use schema 3 as described below. Update the protocol, reference, and templates, review available user evidence, and create instruction revisions for operative explicit rules. An unsupported import remains proposed. Create a version 2 checkpoint with BRIEF, INDEX, RULES and the previous checkpoint as parent; carry all selections and dispositions forward. Replace START last with version 2 and all three links. Do not downgrade a version 2 publication chain or relabel an instruction as an ordinary record.
+Historical schema 2 introduced RULES alongside BRIEF and INDEX. It could select unchanged schema 1 records while representing operative user rules as instruction revisions. The validator retains this format for historical reading and migration tests. New publications use [schema 3](#schema-3-migration); do not create new schema 2 checkpoints or downgrade the publication chain.
 
 ## Readable registration names
 
@@ -134,7 +134,7 @@ For new schema 3 agent and session files, use a lowercase ASCII slug of 1-48 cha
 
 Keep existing schema 1 and 2 registration paths unchanged. There must be exactly one registration per ID; do not create an alias copy. Never rename an established registration to reflect a role change: a later session declares the new role. A context correction may explain a wrong name without overwriting history. `agents/README.md` and `sessions/README.md` are optional static navigation guides, excluded from registry discovery.
 
-An agent/session file begins with a short human introduction; a record starts with its `Summary` before the first metadata table. The first `Field / Value` table remains the metadata source. Session `x_role` is a declared responsibility or `unknown`, not authenticated identity or permission. Keep the `Session purpose` section short enough to use as a directory link label.
+An agent/session file begins with a short human introduction; a record starts with its `Summary` before the first metadata table. The single `Field / Value` table remains the metadata source. Session `x_role` is a declared responsibility or `unknown`, not authenticated identity or permission. Keep the `Session purpose` section short enough to use as a directory link label.
 
 ## Work ownership
 
@@ -142,7 +142,7 @@ Schema 3 task, action, and question revisions require `x_owner` and `x_owner_bas
 
 ## Overview and participant directory
 
-Every schema 3 checkpoint includes immutable `OVERVIEW.md` and `DIRECTORY.md`. Both carry matching checkpoint metadata and the sentence **Last recorded state; not live activity.** BRIEF links to both. START links to all five checkpoint files; readers validate those links before trusting a view. Views are checked copies of source data, not independent facts. Overview/directory reads are optional for compact machine retrieval; BRIEF and RULES remain mandatory.
+Every schema 3 checkpoint includes immutable `OVERVIEW.md` and `DIRECTORY.md`. Both carry matching checkpoint metadata and the sentence **Last recorded state; not live activity.** BRIEF links to both. START links to all five checkpoint files; readers validate those links before trusting a view. Views are checked copies of source data, not independent facts. Checking the view headers and links is required; loading their full bodies is optional for compact machine retrieval. BRIEF and RULES remain mandatory.
 
 OVERVIEW has the exact tables in its template:
 

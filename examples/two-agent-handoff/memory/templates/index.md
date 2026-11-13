@@ -1,10 +1,10 @@
-# <Project name> — revision index
+# `<Project name>` — revision index
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| checkpoint_id | <checkpoint-id> |
+| memory_id | `<memory-id>` |
+| checkpoint_id | `<checkpoint-id>` |
 | parent_checkpoint | none |
 
 Only the checkpoint selected by `START.md` defines current selections. This is a snapshot; discover later candidates before writing or relying on potentially changed information.

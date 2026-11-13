@@ -1,26 +1,25 @@
-# <Short record title>
+# `<Short record title>`
 
 ## Summary
 
 State the complete operative user rule in a concise paragraph. Preserve conditions and exceptions. Do not confuse an instruction with evidence that its requested work is done.
-
 
 ## Metadata
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| record_id | <record-id> |
-| revision_id | <revision-id> |
+| memory_id | `<memory-id>` |
+| record_id | `<record-id>` |
+| revision_id | `<revision-id>` |
 | kind | instruction |
 | state | accepted |
 | validation | confirmed |
 | retention | active |
 | priority | critical |
 | parents | none |
-| agent_id | <writer-agent-id> |
-| session_id | <writer-session-id> |
+| agent_id | `<writer-agent-id>` |
+| session_id | `<writer-session-id>` |
 | recorded_at | unknown |
 | change_reason | Capture an explicit user instruction. |
 | x_authority | user |
@@ -32,7 +31,7 @@ State the complete operative user rule in a concise paragraph. Preserve conditio
 
 | Source / locator | Supports | Originator / performer | Source time |
 | --- | --- | --- | --- |
-| <direct user message locator> | <wording, scope, and change supported by this message> | User | unknown |
+| `<direct user message locator>` | `<wording, scope, and change supported by this message>` | User | unknown |
 
 ## Details
 

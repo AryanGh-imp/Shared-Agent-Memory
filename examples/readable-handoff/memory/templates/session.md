@@ -1,13 +1,13 @@
-# Session: <short purpose>
+# Session: `<short purpose>`
 
-<A short introduction: who is working, the session purpose, and the stated responsibility.>
+`<A short introduction: who is working, the session purpose, and the stated responsibility.>`
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| session_id | <session-id> |
-| agent_id | <agent-id> |
+| memory_id | `<memory-id>` |
+| session_id | `<session-id>` |
+| agent_id | `<agent-id>` |
 | x_role | unknown |
 | registered_at | unknown |
 | started_at | unknown |

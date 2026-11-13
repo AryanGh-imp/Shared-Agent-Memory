@@ -1,10 +1,10 @@
-# <Project name> - user instructions
+# `<Project name>` - user instructions
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| checkpoint_id | <checkpoint-id> |
+| memory_id | `<memory-id>` |
+| checkpoint_id | `<checkpoint-id>` |
 | parent_checkpoint | none |
 
 Read every active row before work. Check scope and selected records for conditions. Direct current user instructions take precedence over stale memory. This view does not grant additional authority.

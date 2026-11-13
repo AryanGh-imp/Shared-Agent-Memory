@@ -1,16 +1,16 @@
-# <Project name> — current brief
+# `<Project name>` — current brief
 
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |
-| memory_id | <memory-id> |
-| checkpoint_id | <checkpoint-id> |
+| memory_id | `<memory-id>` |
+| checkpoint_id | `<checkpoint-id>` |
 | parent_checkpoint | none |
-| created_by | <publisher-agent-id> |
-| session_id | <publisher-session-id> |
+| created_by | `<publisher-agent-id>` |
+| session_id | `<publisher-session-id>` |
 | created_at | unknown |
-| next_publisher_session | <registered-session-id-or-unassigned> |
-| publication_basis | <how exclusive publication was coordinated> |
+| next_publisher_session | `<registered-session-id-or-unassigned>` |
+| publication_basis | `<how exclusive publication was coordinated>` |
 | language | en |
 | detail_mode | standard |
 | read_budget_tokens | unknown |

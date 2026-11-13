@@ -12,7 +12,7 @@ Use the same memory instance when moving the same project between models or mach
 
 ## At the start of work
 
-Read the entry point, current brief, and selected RULES.md. Repeat the instruction check before any dependent action and after every new user message. A new writer registers a session. A returning agent reuses its agent ID only when the participant or controller explicitly carries that identity forward. Matching model names, shared chat IDs, or similar prose are not proof of identity.
+Read the entry point, current brief, and selected RULES.md. Check the headers and links of all checkpoint files required by its schema. Schema 1 has BRIEF and INDEX; schema 2 adds RULES; schema 3 adds OVERVIEW and DIRECTORY. Preserve historical files and migrate to schema 3 before further writing. Repeat the instruction check before any dependent action and after every new user message. A new writer registers a session. A returning agent reuses its agent ID only when the participant or controller explicitly carries that identity forward. Matching model names, shared chat IDs, or similar prose are not proof of identity.
 
 Search the published index for the current task and related decisions and actions. Search results can include historical files, so follow the selected revision link before relying on a result. Then inspect pending candidates. If an earlier action already solved the problem, use its result or explain what changed enough to require a new check.
 
@@ -72,9 +72,9 @@ The brief records the chosen prose language, reading depth, and known memory-rea
 
 | Mode | Suggested brief body ceiling | Initial retrieval |
 | --- | --- | --- |
-| compact | 250 whitespace-delimited words | Brief, blocking uncertainty, relevant index rows and task-critical selected records. |
-| standard | 600 words | Brief and task-relevant records; follow evidence needed for decisions. |
-| extended | 1,200 words | Add rationale and historical context when it benefits the task. |
+| compact | 250 whitespace-delimited words | BRIEF, RULES, blocking uncertainty, relevant index rows and task-critical selected records. |
+| standard | 600 words | BRIEF, RULES and task-relevant records; follow evidence needed for decisions. |
+| extended | 1,200 words | BRIEF, RULES and relevant records; add rationale and historical context when it benefits the task. |
 
 These ceilings help editing; they are not tokenizer measurements. Persian, Chinese, source code, long IDs, and Markdown can have very different token costs. Exact counts require the actual tokenizer. If a real budget is known, leave room for the task, tools, and response, then retrieve memory incrementally. If the budget or capability is unknown, say so and start with the standard brief or choose compact mode when an explicit constraint requires it.
 
@@ -91,22 +91,6 @@ Recent changes are visible in the brief and by comparing selected revision IDs w
 Back up the memory with the project. Routine compaction does not delete history. Exceptional redaction follows the reference's explicit procedure and records what could and could not be removed. Unknown schema versions require a deliberate migration before a writer changes them.
 
 See [user instructions](user-instructions.md) for the per-message capture loop, scope, conflict handling, and migration. See [publication hygiene](publishing.md) before sharing a toolkit or memory.
-
-## Navigate the published snapshot
-
-Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
-
-## Navigate the published snapshot
-
-Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
-
-## Navigate the published snapshot
-
-Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
-
-## Navigate the published snapshot
-
-Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
 
 ## Navigate the published snapshot
 

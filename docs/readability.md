@@ -19,7 +19,7 @@ Start at `memory/START.md`. Its links select one coherent checkpoint; opening an
 
 New agent registrations look like `fixture-builder--agt-<full-uuid>.md`; sessions look like `check-export--ses-<full-uuid>.md`. The prefix makes the folder readable. The complete ID prevents collisions. Display names and roles do not authenticate identity.
 
-The agent file introduces the participant before metadata. Session files introduce the purpose and declared role. Record files place their Summary first, so opening a revision answers what it says before showing its technical fields. The first metadata table remains machine-readable.
+The agent file introduces the participant before metadata. Session files introduce the purpose and declared role. Record files place their Summary first, so opening a revision answers what it says before showing its technical fields. The single metadata table remains machine-readable.
 
 Do not rename historical registrations or make an alias file for the same ID. A returning participant needs an explicit continuity handoff; a new session can declare a changed role without rewriting its prior session. Legacy names remain valid and their registrations are exposed through the directory.
 

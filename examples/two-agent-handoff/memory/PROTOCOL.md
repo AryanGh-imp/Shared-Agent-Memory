@@ -23,7 +23,7 @@ This folder is a portable memory, maintained by its participants. It does not ex
 
 ## Begin or resume a session
 
-1. Read `START.md`, this protocol on a first visit, and the selected brief and RULES.md. Check the checkpoint IDs in START, BRIEF, INDEX, RULES, OVERVIEW, and DIRECTORY. An uninitialized or inconsistent pointer is not a usable project summary.
+1. Read `START.md` and this protocol on a first visit. Read the selected BRIEF in full, plus RULES for schema 2 or 3. Check START links and checkpoint headers: BRIEF and INDEX for schema 1; also RULES for schema 2; all five files, including OVERVIEW and DIRECTORY, for schema 3. View bodies may be retrieved on demand after their headers and links are checked. An uninitialized or inconsistent pointer is not a usable project summary. Migrate a historical schema to schema 3 before further writing.
 2. A writer registers a fresh local session. Reuse an agent ID only after an explicit identity-continuity handoff; otherwise register a new local agent. Read-only visitors need not register.
 3. Read the brief's hard constraints and uncertainties. Search the index for the task, controlling decisions, relevant findings, and previous actions before repeating work. Follow selected revision links, not historical search hits.
 4. Discover pending candidates using the reference's metadata-only procedure. An offline reader that cannot list files must label its knowledge as a checkpoint snapshot and cannot assert that no updates or conflicts exist.

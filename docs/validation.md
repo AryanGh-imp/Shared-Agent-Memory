@@ -67,34 +67,10 @@ The instruction test migrates its actual schema 2 lifecycle result to schema 3, 
 
 For a human walkthrough, start at the current example's START without opening its scenario. Identify the blocked task, owner, missing answer, completed work, performer, recorder, and their separate sessions. Then compare with the scenario. Describe this as a walkthrough unless a new independent reader actually performed it.
 
-## Schema 3 acceptance
+## Editorial and staged-package regressions
 
-Run `--readability-test examples/readable-handoff/memory` alongside the legacy, bootstrap and instruction tests. The current fixture checks readable paths, UUID identity uniqueness, distinct roles and sessions, explicit ownership, current work and change coverage, snapshot semantics, and late arrivals. Missing files, mismatched pointers, incorrect copied attribution and invented work states must fail.
+Run `--package . --package-test .` after documentation or validator changes. The package audit rejects repeated headings and long prose, duplicate table rows, detached tables, broken links, and drift among portable copies. The regression suite deliberately reproduces those failures, including staged bad content hidden by a corrected working file and links to untracked targets. `--tracked` reads the actual index blobs in a temporary snapshot; pair it with a staged diff review before committing.
 
-The instruction test migrates its actual schema 2 lifecycle result to schema 3, preserving every historical structured file and the surviving scoped rule. The bootstrap test starts from the current copied starter. All mutation tests operate on disposable copies outside the project.
+The schema 3 suite also rejects multiple metadata tables and missing view templates while accepting harmless blank lines before metadata. Bootstrap fills the copied forms in place, so a missing evidence section or metadata boundary cannot be hidden by reconstructing a valid form in test code.
 
-For a human walkthrough, start at the current example's START without opening its scenario. Identify the blocked task, owner, missing answer, completed work, performer, recorder, and their separate sessions. Then compare with the scenario. Describe this as a walkthrough unless a new independent reader actually performed it.
-
-## Schema 3 acceptance
-
-Run `--readability-test examples/readable-handoff/memory` alongside the legacy, bootstrap and instruction tests. The current fixture checks readable paths, UUID identity uniqueness, distinct roles and sessions, explicit ownership, current work and change coverage, snapshot semantics, and late arrivals. Missing files, mismatched pointers, incorrect copied attribution and invented work states must fail.
-
-The instruction test migrates its actual schema 2 lifecycle result to schema 3, preserving every historical structured file and the surviving scoped rule. The bootstrap test starts from the current copied starter. All mutation tests operate on disposable copies outside the project.
-
-For a human walkthrough, start at the current example's START without opening its scenario. Identify the blocked task, owner, missing answer, completed work, performer, recorder, and their separate sessions. Then compare with the scenario. Describe this as a walkthrough unless a new independent reader actually performed it.
-
-## Schema 3 acceptance
-
-Run `--readability-test examples/readable-handoff/memory` alongside the legacy, bootstrap and instruction tests. The current fixture checks readable paths, UUID identity uniqueness, distinct roles and sessions, explicit ownership, current work and change coverage, snapshot semantics, and late arrivals. Missing files, mismatched pointers, incorrect copied attribution and invented work states must fail.
-
-The instruction test migrates its actual schema 2 lifecycle result to schema 3, preserving every historical structured file and the surviving scoped rule. The bootstrap test starts from the current copied starter. All mutation tests operate on disposable copies outside the project.
-
-For a human walkthrough, start at the current example's START without opening its scenario. Identify the blocked task, owner, missing answer, completed work, performer, recorder, and their separate sessions. Then compare with the scenario. Describe this as a walkthrough unless a new independent reader actually performed it.
-
-## Schema 3 acceptance
-
-Run `--readability-test examples/readable-handoff/memory` alongside the legacy, bootstrap and instruction tests. The current fixture checks readable paths, UUID identity uniqueness, distinct roles and sessions, explicit ownership, current work and change coverage, snapshot semantics, and late arrivals. Missing files, mismatched pointers, incorrect copied attribution and invented work states must fail.
-
-The instruction test migrates its actual schema 2 lifecycle result to schema 3, preserving every historical structured file and the surviving scoped rule. The bootstrap test starts from the current copied starter. All mutation tests operate on disposable copies outside the project.
-
-For a human walkthrough, start at the current example's START without opening its scenario. Identify the blocked task, owner, missing answer, completed work, performer, recorder, and their separate sessions. Then compare with the scenario. Describe this as a walkthrough unless a new independent reader actually performed it.
+Review the rendered README, requirements table and templates as well as the source. A passing schema check does not establish editorial quality or semantic accuracy. Repeat preparation from a fixed input and compare output hashes to ensure that regeneration does not append duplicate content.
