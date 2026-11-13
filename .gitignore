@@ -1,0 +1,31 @@
+# Private project memory and development context
+/memory/
+/private/
+/local/
+/attachments/
+/transcripts/
+*.fa.md
+
+# Local editor and operating-system state
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+
+# Temporary validation outputs
+__pycache__/
+.pytest_cache/
+*.pyc
+*.log
+*.tmp
