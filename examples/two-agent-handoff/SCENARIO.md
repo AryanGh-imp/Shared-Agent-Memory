@@ -4,7 +4,7 @@ This is a **fictional fixture**. Its requests, agents, dates, choices and test o
 
 For a conversation-free walkthrough, start at [memory/START.md](memory/START.md) and answer the questions in [the validation guide](../../docs/validation.md) before reading the expected answers below.
 
-This fixture deliberately preserves version 1 checkpoints as migration inputs. New projects use the version 2 starter. The [instruction lifecycle](../instruction-lifecycle.md) and its automated tests create version 2 checkpoints after this existing history.
+This fixture deliberately preserves version 1 checkpoints as migration inputs. New projects use the schema 3 starter in release 0.1.0. See the [current readable example](../readable-handoff/SCENARIO.md) for its views and naming. The [instruction lifecycle](../instruction-lifecycle.md) and its automated tests create schema 2 instruction checkpoints and then migrate the result to schema 3 after this existing history.
 
 ## What the example exercises
 

@@ -38,7 +38,7 @@ Keep one independently changing subject per record. A task and the finding produ
 
 Read the selected revision. Create a new revision with the same record ID, a fresh revision ID, and the selected revision as its parent. Write the full concise updated content, the actual writer/session, the source of the new information, and the reason for changing it.
 
-The publisher checks the update, copies unchanged selections into a new index, chooses the new revision, writes an updated brief, and replaces `START.md` last. The previous checkpoint and record revision remain unchanged. A reader can inspect why a choice changed without loading that history during every session.
+The publisher checks the update, copies unchanged selections into a new index, chooses the new revision, writes an updated brief, rebuilds OVERVIEW and DIRECTORY from the reviewed selections and registrations, and replaces `START.md` last. The previous checkpoint and record revision remain unchanged. A reader can inspect why a choice changed without loading that history during every session.
 
 ## Two agents edit the same item
 
@@ -60,7 +60,7 @@ If a designated publisher becomes unavailable, a coordinator can authorize recov
 
 ## Interrupted writes and file synchronization
 
-Write new files to fresh paths and finish with the completion footer. Prefer staging complete files privately, then exposing them without overwriting an existing revision. Complete all three checkpoint files before changing the entry point. Use an atomic `START.md` replacement where supported; otherwise coordinate readers so they do not accept an incomplete pointer.
+Write new files to fresh paths and finish with the completion footer. Prefer staging complete files privately, then exposing them without overwriting an existing revision. Complete all five schema 3 checkpoint files before changing the entry point. Use an atomic `START.md` replacement where supported; otherwise coordinate readers so they do not accept an incomplete pointer.
 
 If the pointer, IDs, or required files disagree, fail closed for current-state decisions. A complete checkpoint folder does not prove it was published. Recover from the last known published baseline and preserve uncertain branches. Never choose a winner from file modification time or a cloud-sync conflict suffix.
 
@@ -91,3 +91,23 @@ Recent changes are visible in the brief and by comparing selected revision IDs w
 Back up the memory with the project. Routine compaction does not delete history. Exceptional redaction follows the reference's explicit procedure and records what could and could not be removed. Unknown schema versions require a deliberate migration before a writer changes them.
 
 See [user instructions](user-instructions.md) for the per-message capture loop, scope, conflict handling, and migration. See [publication hygiene](publishing.md) before sharing a toolkit or memory.
+
+## Navigate the published snapshot
+
+Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
+
+## Navigate the published snapshot
+
+Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
+
+## Navigate the published snapshot
+
+Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
+
+## Navigate the published snapshot
+
+Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.
+
+## Navigate the published snapshot
+
+Use [the readability guide](readability.md) to browse participants and work. New registrations use readable slugs plus full UUIDs; existing paths remain unchanged. Before upgrading an existing memory, read [versioning](versioning.md) and the included schema migration procedure.

@@ -37,4 +37,14 @@ Before handoff, check that instructions received since the previous checkpoint w
 
 Keep old identities, revisions, and checkpoints unchanged. Update the portable protocol and forms. Review current user requirements, preferences, and available direct messages; migrate operative explicit rules through new `instruction` revisions of their existing records. Do not invent a direct source for an unsupported summary. Keep uncertain imports proposed until verified.
 
-Create a version 2 checkpoint containing BRIEF, INDEX, and RULES, with the old checkpoint as parent. Carry every prior selection and disposition forward. Publish a version 2 START with a rules link last. A version 2 publication may select unchanged version 1 records, but must not downgrade to a version 1 checkpoint. Version 1 snapshots lack instruction coverage checks and should be migrated before further writing.
+For a historical schema 2 migration, create a version 2 checkpoint containing BRIEF, INDEX, and RULES, with the old checkpoint as parent. Carry every prior selection and disposition forward. Publish a version 2 START with a rules link last. A version 2 publication may select unchanged version 1 records, but must not downgrade to a version 1 checkpoint. Version 1 snapshots lack instruction coverage checks and should be migrated before further writing.
+
+For release 0.1.0, continue to [schema 3](../starter/memory/REFERENCE.md#schema-3-migration), or migrate directly after reviewing the same user evidence. Include OVERVIEW and DIRECTORY, all five START links, and preserved historical paths. The instruction lifecycle is unchanged.
+
+For release 0.1.0, continue to [schema 3](../starter/memory/REFERENCE.md#schema-3-migration), or migrate directly after reviewing the same user evidence. Include OVERVIEW and DIRECTORY, all five START links, and preserved historical paths. The instruction lifecycle is unchanged.
+
+For release 0.1.0, continue to [schema 3](../starter/memory/REFERENCE.md#schema-3-migration), or migrate directly after reviewing the same user evidence. Include OVERVIEW and DIRECTORY, all five START links, and preserved historical paths. The instruction lifecycle is unchanged.
+
+For release 0.1.0, continue to [schema 3](../starter/memory/REFERENCE.md#schema-3-migration), or migrate directly after reviewing the same user evidence. Include OVERVIEW and DIRECTORY, all five START links, and preserved historical paths. The instruction lifecycle is unchanged.
+
+For release 0.1.0, continue to [schema 3](../starter/memory/REFERENCE.md#schema-3-migration), or migrate directly after reviewing the same user evidence. Include OVERVIEW and DIRECTORY, all five START links, and preserved historical paths. The instruction lifecycle is unchanged.

@@ -5,7 +5,7 @@ This Python 3.10+ standard-library program audits the file contract without modi
 Copy the single Python block below to a temporary file outside the project, for example `validate_memory.py`, and run:
 
 ```text
-python /path/to/validate_memory.py memory starter/memory examples/two-agent-handoff/memory --self-test examples/two-agent-handoff/memory --bootstrap-test starter/memory --instruction-test examples/two-agent-handoff/memory --package .
+python /path/to/validate_memory.py memory starter/memory examples/two-agent-handoff/memory --self-test examples/two-agent-handoff/memory --bootstrap-test starter/memory --instruction-test examples/two-agent-handoff/memory --readability-test examples/readable-handoff/memory --package .
 ```
 
 Paths are relative to your working directory. `--package` checks the public path allowlist, Markdown files and the repository `.gitignore` (private local memory and editor directories are excluded). Add `--tracked` to audit the actual Git inventory. It checks common privacy patterns and that ordinary local Markdown links resolve, including filename case and heading anchors. Template placeholders and links inside code blocks are excluded. It does not contact external URLs or implement every Markdown extension.
@@ -47,6 +47,8 @@ REQUIRED = {
     "brief": "checkpoint_id parent_checkpoint created_by session_id created_at next_publisher_session publication_basis language detail_mode read_budget_tokens settings_basis",
     "index": "checkpoint_id parent_checkpoint",
     "rules": "checkpoint_id parent_checkpoint",
+    "overview": "checkpoint_id parent_checkpoint",
+    "directory": "checkpoint_id parent_checkpoint",
 }
 BRIEF_HEADINGS = [
     "Goal and scope", "User requirements and preferences", "Current state",
@@ -105,11 +107,18 @@ def meta(path, kind):
     need(len(keys) == len(set(keys)), f"duplicate metadata key: {path}")
     data = dict(rows)
     required = {"schema_version", "memory_id", *REQUIRED[kind].split()}
-    if kind == "start" and data.get("schema_version") == "2":
+    if kind == "start" and data.get("schema_version") in {"2", "3"}:
         required.add("rules")
+    if data.get("schema_version") == "3":
+        if kind == "start":
+            required.update(("overview", "directory"))
+        elif kind == "session":
+            required.add("x_role")
+        elif kind == "record" and data.get("kind") in {"task", "action", "question"}:
+            required.update(("x_owner", "x_owner_basis"))
     need(required <= data.keys(), f"missing required metadata: {path}: {sorted(required - data.keys())}")
     need(all(k in required or k.startswith("x_") for k in data), f"unknown metadata key: {path}")
-    need(data["schema_version"] in {"1", "2"}, f"unsupported schema: {path}")
+    need(data["schema_version"] in {"1", "2", "3"}, f"unsupported schema: {path}")
     need(all(v and not re.search(r"<[^>]+>", v) for v in data.values()), f"empty value or placeholder: {path}")
     for key in ("registered_at", "started_at", "recorded_at", "created_at"):
         if key in data and data[key] != "unknown":
@@ -227,7 +236,7 @@ def normalized(text):
 
 
 def check_instruction(data, text, evidence, vid):
-    need(data["schema_version"] == "2", "instruction requires schema 2")
+    need(data["schema_version"] in {"2", "3"}, "instruction requires schema 2 or 3")
     need(all(k in data for k in ("x_authority", "x_scope", "x_applies_to", "x_change_type")), "missing instruction metadata")
     need(data["x_authority"] == "user", "instruction authority must be user")
     need(data["x_scope"] in {"project", "task", "session"}, "invalid instruction scope")
@@ -281,13 +290,14 @@ def audit(root):
     start, _ = meta(root / "START.md", "start")
     for name in ("PROTOCOL.md", "REFERENCE.md", "templates/agent.md", "templates/session.md", "templates/record.md", "templates/brief.md", "templates/index.md"):
         read(root / name)
-    if start["schema_version"] == "2":
+    if start["schema_version"] in {"2", "3"}:
         for name in ("templates/instruction.md", "templates/rules.md"):
             read(root / name)
     if start["current_checkpoint"] == "none":
         need(start["memory_id"] == "unassigned" and start["brief"] == start["index"] == "none", "invalid uninitialized starter")
-        need(not any((root / "records").glob("*/*.md")) and not any((root / "checkpoints").glob("*/*.md")) and not any((root / "agents").glob("*.md")) and not any((root / "sessions").glob("*.md")), "starter hides structured project data")
+        need(not any((root / "records").glob("*/*.md")) and not any((root / "checkpoints").glob("*/*.md")) and not any(p.name != "README.md" for p in (root / "agents").glob("*.md")) and not any(p.name != "README.md" for p in (root / "sessions").glob("*.md")), "starter hides structured project data")
         need(start.get("rules", "none") == "none", "uninitialized rules pointer")
+        need(all(start.get(k, "none") == "none" for k in ("overview", "directory")), "uninitialized view pointer")
         return {"root": str(root), "initialized": False, "links": check_links(root)}
     mem = start["memory_id"]
     identifier(mem, "mem")
@@ -299,10 +309,17 @@ def audit(root):
         ("record", "records/*/*.md", "revision_id", "rev", records),
     ):
         for path in sorted(root.glob(pattern)):
+            if kind in {"agent", "session"} and path.name == "README.md":
+                continue
             data, text = meta(path, kind)
             need(data["memory_id"] == mem, f"cross-memory file: {path}")
             identifier(data[key], prefix)
-            need(path.stem == data[key] and data[key] not in output, f"ID/path collision: {path}")
+            valid_path = path.stem == data[key]
+            if kind in {"agent", "session"} and data["schema_version"] == "3":
+                suffix = "--" + data[key]
+                slug = path.stem[:-len(suffix)] if path.stem.endswith(suffix) else ""
+                valid_path = 1 <= len(slug) <= 48 and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) is not None
+            need(valid_path and data[key] not in output, f"ID/path collision: {path}")
             output[data[key]] = (data, text, path)
     need(agents and sessions, "initialized memory needs registered identities")
     session_parents = {}
@@ -325,10 +342,16 @@ def audit(root):
         need(data["change_reason"] not in {"none", "unknown"}, f"missing change reason: {vid}")
         for heading in ("Summary", "Details", "Related records"):
             need("## " + heading + "\n" in text, f"missing record section: {vid}: {heading}")
+        if data["schema_version"] == "3":
+            need(text.index("## Summary\n") < text.index("| Field | Value |") and "## Metadata\n\n| Field | Value |" in text, "schema 3 record needs a separate summary before metadata")
         evidence = table(text, "Evidence and attribution", ["Source / locator", "Supports", "Originator / performer", "Source time"])
         need(evidence and all(all(cell for cell in row) for row in evidence), f"missing evidence fields: {vid}")
         if data["validation"] == "confirmed" or (data["kind"] in {"action", "task"} and data["state"] == "done"):
             need(any(row[0] not in {"unknown", "none"} and row[1] not in {"unknown", "none"} for row in evidence), f"missing supporting evidence: {vid}")
+        if data["schema_version"] == "3" and data["kind"] in {"task", "action", "question"}:
+            owner = data["x_owner"]
+            need(owner in agents or owner in {"user", "unassigned", "unknown"}, "unknown work owner")
+            need(owner in {"unknown", "unassigned"} or data["x_owner_basis"] not in {"unknown", "none"}, "named owner needs assignment basis")
         if data["kind"] == "instruction":
             check_instruction(data, text, evidence, vid)
         parents[vid] = [] if data["parents"] == "none" else data["parents"].split(", ")
@@ -384,7 +407,7 @@ def audit(root):
             need(issue not in {"", "none", "unknown"}, f"missing pending issue: {vid}")
             pending.add(vid)
         instruction_count, rules_words = 0, 0
-        if brief["schema_version"] == "2":
+        if brief["schema_version"] in {"2", "3"}:
             instruction_count, rules_words = check_rules(directory, brief, brief_text, selected, pending, records, index_text)
         selected_paths = {records[vid][2] for vid in selected.values()}
         for _, href in LINK.findall(prose(brief_text)):
@@ -397,6 +420,10 @@ def audit(root):
     cp_parents = {cid: [] if cp["brief"]["parent_checkpoint"] == "none" else [cp["brief"]["parent_checkpoint"]] for cid, cp in checkpoints.items()}
     closure(checkpoints, cp_parents, "checkpoint")
     for cid, cp in checkpoints.items():
+        if cp["brief"]["schema_version"] == "3":
+            directory = root / "checkpoints" / cid
+            prior_selection = checkpoints[cp_parents[cid][0]]["selected"] if cp_parents[cid] else {}
+            check_views(root, directory, cp["brief"], read(directory / "BRIEF.md"), cp["selected"], prior_selection, records, agents, sessions, read(directory / "INDEX.md"))
         if not cp_parents[cid]:
             continue
         prior = checkpoints[cp_parents[cid][0]]
@@ -409,8 +436,10 @@ def audit(root):
     need(current in checkpoints, "pointer selects missing checkpoint")
     need(start["schema_version"] == checkpoints[current]["brief"]["schema_version"], "START checkpoint schema mismatch")
     pointer_files = [("brief", "BRIEF.md"), ("index", "INDEX.md")]
-    if start["schema_version"] == "2":
+    if start["schema_version"] in {"2", "3"}:
         pointer_files.append(("rules", "RULES.md"))
+    if start["schema_version"] == "3":
+        pointer_files.extend((("overview", "OVERVIEW.md"), ("directory", "DIRECTORY.md")))
     for field, filename in pointer_files:
         match = LINK.fullmatch(start[field])
         need(match is not None, f"invalid START {field} link")
@@ -426,7 +455,7 @@ def audit(root):
                 publisher_reviews.append(cid)
     pending = set(records) - cp["accepted"] - cp["disposed"].keys()
     target = {"compact": 250, "standard": 600, "extended": 1200}[cp["brief"]["detail_mode"]]
-    return {"root": str(root), "initialized": True, "checkpoint": current, "agents": len(agents), "sessions": len(sessions), "records": len(cp["selected"]), "revisions": len(records), "checkpoints": len(checkpoints), "pending": sorted(pending), "unlisted_pending": sorted(pending - cp["pending"]), "unpublished_checkpoints": unpublished_checkpoints, "publisher_reviews_required": sorted(publisher_reviews), "active_instructions": cp["instruction_count"], "rules_words": cp["rules_words"], "legacy_schema": start["schema_version"] == "1", "brief_words": cp["words"], "word_target_exceeded": cp["words"] > target, "links": check_links(root)}
+    return {"root": str(root), "initialized": True, "schema_version": start["schema_version"], "checkpoint": current, "agents": len(agents), "sessions": len(sessions), "records": len(cp["selected"]), "revisions": len(records), "checkpoints": len(checkpoints), "pending": sorted(pending), "unlisted_pending": sorted(pending - cp["pending"]), "unpublished_checkpoints": unpublished_checkpoints, "publisher_reviews_required": sorted(publisher_reviews), "active_instructions": cp["instruction_count"], "rules_words": cp["rules_words"], "legacy_schema": start["schema_version"] == "1", "brief_words": cp["words"], "word_target_exceeded": cp["words"] > target, "links": check_links(root)}
 
 
 def package_audit(root, tracked=False):
@@ -436,7 +465,7 @@ def package_audit(root, tracked=False):
         files = [root / name.decode("utf-8") for name in output.split(b"\0") if name]
     else:
         files = [p for p in root.rglob("*") if p.is_file() and p.relative_to(root).parts[0] not in {".git", ".idea", ".vscode", "memory", "private", "local"}]
-    allowed_roots = {"README.md", "AGENTS.md", ".gitignore", "docs", "starter", "examples"}
+    allowed_roots = {"README.md", "AGENTS.md", "CHANGELOG.md", ".gitignore", "docs", "starter", "examples"}
     for path in files:
         rel = path.relative_to(root)
         need(rel.parts[0] in allowed_roots, "unexpected public path: " + rel.as_posix())
@@ -473,7 +502,7 @@ def self_test(fixture):
     hypothesis = chosen["A local preview may improve review"]
     archived = chosen["Reject external cloud synchronization"]
     brief, _ = meta(fixture / "checkpoints" / current / "BRIEF.md", "brief")
-    sessions = {p.stem: meta(p, "session")[0] for p in (fixture / "sessions").glob("*.md")}
+    sessions = {p.stem: meta(p, "session")[0] for p in (fixture / "sessions").glob("*.md") if p.name != "README.md"}
     resumed = brief["session_id"]
     other = next(s for s, d in sessions.items() if d["agent_id"] != sessions[resumed]["agent_id"])
     results = []
@@ -629,13 +658,17 @@ def bootstrap_test(starter):
             text = "# " + title + "\n\n| Field | Value |\n| --- | --- |\n"
             text += "".join("| " + key + " | " + value + " |\n" for key, value in fields.items())
             text += "\n" + body + "\n\n" + FOOTER + "\n"
+            if name in {"record", "instruction"}:
+                summary = "## Summary\n\n" + section(body, "Summary")
+                text = text.replace(summary + "\n\n", "")
+                text = text.replace("| Field | Value |", summary + "\n\n## Metadata\n\n| Field | Value |", 1)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
-        form("agent", root / "agents" / (ids["agt"] + ".md"), "Temporary test participant",
+        form("agent", root / "agents" / ("test-participant--" + ids["agt"] + ".md"), "Temporary test participant",
              {"agent_id": ids["agt"], "local_display_name": "Temporary test participant"},
              "## Metadata provenance\n\nLocally assigned test identity.\n\n## Continuity\n\nNew registration for this temporary test.")
-        form("session", root / "sessions" / (ids["ses"] + ".md"), "Temporary test session",
+        form("session", root / "sessions" / ("initialization--" + ids["ses"] + ".md"), "Temporary test session",
              {"session_id": ids["ses"], "agent_id": ids["agt"]},
              "## Metadata provenance\n\nExternal platform, model, chat and time are unavailable.\n\n## Session purpose\n\nInitialize a disposable test memory.")
         (root / "sources").mkdir()
@@ -666,6 +699,9 @@ def bootstrap_test(starter):
         body += "| " + ids["rec"] + " | " + revision_link + " | context | accepted | confirmed | active | critical | Temporary initialization goal |\n"
         body += "\n## Pending candidates\n\n| Record | Revision | Against | Issue | Owner |\n| --- | --- | --- | --- | --- |\n\nNone.\n\n## Dispositions\n\n| Revision | Outcome | Reason |\n| --- | --- | --- |\n\nNone.\n\n## Review notes\n\nOnly the test writer has contributed."
         form("index", cp / "INDEX.md", "Temporary revision index", {"checkpoint_id": ids["cp"]}, body)
+        brief_path = cp / "BRIEF.md"
+        brief_path.write_text(read(brief_path).replace("## Current state\n", "## Current state\n\nSee [OVERVIEW.md](OVERVIEW.md) and [DIRECTORY.md](DIRECTORY.md).\n"), encoding="utf-8")
+        write_test_views(root, ids["cp"])
         start = root / "START.md"
         text = read(start)
         for key, value in {
@@ -673,6 +709,8 @@ def bootstrap_test(starter):
             "brief": "[BRIEF.md](checkpoints/" + ids["cp"] + "/BRIEF.md)",
             "index": "[INDEX.md](checkpoints/" + ids["cp"] + "/INDEX.md)",
             "rules": "[RULES.md](checkpoints/" + ids["cp"] + "/RULES.md)",
+            "overview": "[OVERVIEW.md](checkpoints/" + ids["cp"] + "/OVERVIEW.md)",
+            "directory": "[DIRECTORY.md](checkpoints/" + ids["cp"] + "/DIRECTORY.md)",
         }.items():
             old_line = next(line for line in text.splitlines() if line.startswith("| " + key + " |"))
             text = text.replace(old_line, "| " + key + " | " + value + " |", 1)
@@ -829,6 +867,290 @@ def instruction_test(fixture):
         passed("legacy checkpoints preserved byte for byte", all((root / path).read_bytes() == content for path, content in original_files.items()))
         result = publish()
         passed("fresh handoff retains surviving scoped rule", result["active_instructions"] == 1 and result["brief_words"] <= 250)
+        preserved = {p.relative_to(root): p.read_bytes() for folder in ("agents", "sessions", "records", "checkpoints") for p in (root / folder).rglob("*.md")}
+        prior = current
+        current = "cp-" + str(uuid.uuid4())
+        dest = root / "checkpoints" / current
+        shutil.copytree(root / "checkpoints" / prior, dest)
+        for filename in ("BRIEF.md", "INDEX.md", "RULES.md"):
+            for key, value in {"schema_version": "3", "checkpoint_id": current, "parent_checkpoint": prior}.items():
+                set_field(dest / filename, key, value)
+        bp = dest / "BRIEF.md"
+        bp.write_text(read(bp).replace("## Current state\n", "## Current state\n\nSee [OVERVIEW.md](OVERVIEW.md) and [DIRECTORY.md](DIRECTORY.md).\n"), encoding="utf-8")
+        write_test_views(root, current)
+        for key, value in {"schema_version": "3", "current_checkpoint": current, **{key: f"[{name}](checkpoints/{current}/{name})" for key, name in (("brief", "BRIEF.md"), ("index", "INDEX.md"), ("rules", "RULES.md"), ("overview", "OVERVIEW.md"), ("directory", "DIRECTORY.md"))}}.items():
+            set_field(root / "START.md", key, value)
+        result = audit(root)
+        passed("schema 2 to 3 migration retains active and revoked rules", result["schema_version"] == "3" and result["active_instructions"] == 1 and not result["pending"])
+        passed("schema 3 migration preserves every historical structured file", all((root / path).read_bytes() == content for path, content in preserved.items()))
+    return results
+
+
+# Inserted into the optional validator; no runtime dependency.
+DIRECTORY_COLUMNS = ["Participant", "Role", "Session", "Last recorded contribution", "Recorded at"]
+WORK_COLUMNS = ["Item", "Kind", "State", "Validation", "Owner", "Summary"]
+CHANGE_COLUMNS = ["Item", "Change", "Recorded by", "Session", "Summary"]
+PENDING_COLUMNS = ["Record", "Revision", "Against", "Issue", "Owner"]
+
+
+def named_link(entry, directory, label=None):
+    data, text, path = entry
+    label = label or text.splitlines()[0].removeprefix("# ")
+    return f"[{label}]({Path(os.path.relpath(path, directory)).as_posix()})"
+
+
+def registry(root, folder, kind, key):
+    return {data[key]: (data, text, path) for path in sorted((root / folder).glob("*.md"))
+            if path.name != "README.md" for data, text in [meta(path, kind)]}
+
+
+def snapshot_rows(directory, brief, selected, prior, records, agents, sessions, roster):
+    def participant(aid):
+        return named_link(agents[aid], directory, agents[aid][0]["local_display_name"])
+
+    def session(sid):
+        purpose = normalized(section(sessions[sid][1], "Session purpose"))
+        return named_link(sessions[sid], directory, purpose + " / " + sid[:12])
+
+    directory_rows = []
+    for sid in sorted(roster):
+        data = sessions[sid][0]
+        contributions = [records[vid] for vid in selected.values() if records[vid][0]["session_id"] == sid]
+        last, recorded = "none", "unknown"
+        if contributions:
+            times = [entry[0]["recorded_at"] for entry in contributions]
+            if "unknown" in times or times.count(max(times)) != 1:
+                last = "unknown"
+            else:
+                entry = contributions[times.index(max(times))]
+                last, recorded = named_link(entry, directory), entry[0]["recorded_at"]
+        directory_rows.append([participant(data["agent_id"]), data.get("x_role", "unknown"), session(sid), last, recorded])
+    work, changes = [], []
+    for rid, vid in sorted(selected.items()):
+        data, text, _ = records[vid]
+        summary = normalized(section(text, "Summary"))
+        if data["kind"] in {"task", "action", "question"} and data["retention"] == "active":
+            owner = data.get("x_owner", "unknown")
+            work.append([named_link(records[vid], directory), data["kind"], data["state"], data["validation"], participant(owner) if owner in agents else owner, summary])
+        if prior.get(rid) != vid:
+            changes.append([named_link(records[vid], directory), "added" if rid not in prior else "revised", participant(data["agent_id"]), session(data["session_id"]), summary])
+    return directory_rows, work, changes
+
+
+def markdown_table(heading, columns, rows):
+    def line(row):
+        return "| " + " | ".join(str(cell).replace("|", r"\|") for cell in row) + " |\n"
+    return "## " + heading + "\n\n" + line(columns) + line(["---"] * len(columns)) + ("".join(line(row) for row in rows) if rows else "\nNone.\n")
+
+
+def check_views(root, directory, brief, brief_text, selected, prior, records, agents, sessions, index_text):
+    paths = [("overview", "OVERVIEW.md"), ("directory", "DIRECTORY.md")]
+    texts = {}
+    for kind, name in paths:
+        data, text = meta(directory / name, kind)
+        need(all(data[k] == brief[k] for k in ("schema_version", "memory_id", "checkpoint_id", "parent_checkpoint")), "view checkpoint mismatch")
+        need("Last recorded state; not live activity." in text, "view must identify snapshot semantics")
+        texts[kind] = text
+    rows = table(texts["directory"], "Sessions", DIRECTORY_COLUMNS)
+    roster = []
+    for row in rows:
+        match = LINK.fullmatch(row[2])
+        need(match is not None, "directory session must link registration")
+        target = local_target(directory / "DIRECTORY.md", match.group(2))
+        matches = [sid for sid, entry in sessions.items() if target == (entry[2], "")]
+        need(len(matches) == 1 and matches[0] not in roster, "unknown or duplicate directory session")
+        roster.append(matches[0])
+    required = {records[vid][0]["session_id"] for vid in selected.values()} | {brief["session_id"]}
+    if brief["next_publisher_session"] != "unassigned":
+        required.add(brief["next_publisher_session"])
+    pending_rows = table(index_text, "Pending candidates", PENDING_COLUMNS)
+    for row in pending_rows:
+        vid = linked_revision(row[1], directory / "INDEX.md", records)
+        required.add(records[vid][0]["session_id"])
+    need(required <= set(roster), "directory omits a referenced session")
+    expected_directory, work, changes = snapshot_rows(directory, brief, selected, prior, records, agents, sessions, roster)
+    need(sorted(rows) == sorted(expected_directory), "directory attribution or activity mismatch")
+    for heading, columns, expected in (("Work", WORK_COLUMNS, work), ("Changes", CHANGE_COLUMNS, changes), ("Pending review", PENDING_COLUMNS, pending_rows)):
+        actual = table(texts["overview"], heading, columns)
+        need(sorted(actual) == sorted(expected), "overview " + heading.lower() + " mismatch")
+    need(section(texts["overview"], "Next action") not in {"", "none", "unknown"}, "overview needs a next action")
+    selected_paths = {records[vid][2] for vid in selected.values()}
+    for _, href in LINK.findall(prose(section(texts["overview"], "Next action"))):
+        target = local_target(directory / "OVERVIEW.md", href)
+        if target and target[0].parent.parent == root / "records":
+            need(target[0] in selected_paths, "overview next action cites unselected revision")
+    for field, filename in paths:
+        links = [local_target(directory / "BRIEF.md", href) for _, href in LINK.findall(prose(brief_text))]
+        need((directory / filename, "") in links, "brief must link " + field)
+    return len(roster)
+
+
+def write_test_views(root, checkpoint, next_action="Read [BRIEF.md](BRIEF.md) and [RULES.md](RULES.md) before dependent work."):
+    """Only used on disposable test memories, never by audit()."""
+    directory = root / "checkpoints" / checkpoint
+    brief, _ = meta(directory / "BRIEF.md", "brief")
+    index_text = read(directory / "INDEX.md")
+    columns = ["Record", "Revision", "Kind", "State", "Validation", "Retention", "Priority", "Title"]
+    def selections(path):
+        return {row[0]: LINK.fullmatch(row[1]).group(1) for row in table(read(path), "Selected records", columns)}
+    selected = selections(directory / "INDEX.md")
+    parent = brief["parent_checkpoint"]
+    prior = {} if parent == "none" else selections(root / "checkpoints" / parent / "INDEX.md")
+    records = {data["revision_id"]: (data, text, path) for path in root.glob("records/*/*.md") for data, text in [meta(path, "record")]}
+    agents = registry(root, "agents", "agent", "agent_id")
+    sessions = registry(root, "sessions", "session", "session_id")
+    directory_rows, work, changes = snapshot_rows(directory, brief, selected, prior, records, agents, sessions, sessions)
+    fields = {k: brief[k] for k in ("schema_version", "memory_id", "checkpoint_id", "parent_checkpoint")}
+    prefix = "Last recorded state; not live activity. Read [BRIEF.md](BRIEF.md), [RULES.md](RULES.md), and [INDEX.md](INDEX.md).\n\n"
+    for name, title, body in (
+        ("DIRECTORY.md", "Participants and sessions", markdown_table("Sessions", DIRECTORY_COLUMNS, directory_rows) + "\nRoles describe this session's declared responsibility. They grant no permission. Last contribution considers selected revisions only; unknown timestamps or ties remain unknown. New files require a fresh inventory.\n"),
+        ("OVERVIEW.md", "Project overview", markdown_table("Work", WORK_COLUMNS, work) + "\n" + markdown_table("Changes", CHANGE_COLUMNS, changes) + "\n" + markdown_table("Pending review", PENDING_COLUMNS, table(index_text, "Pending candidates", PENDING_COLUMNS)) + "\n## Next action\n\n" + next_action + "\n"),
+    ):
+        path = directory / name
+        need(not path.exists(), "test view would overwrite history")
+        path.write_text("# " + title + "\n\n" + prefix + "| Field | Value |\n| --- | --- |\n" + "".join(f"| {k} | {v} |\n" for k, v in fields.items()) + "\n" + body + "\n" + FOOTER + "\n", encoding="utf-8")
+
+
+def readability_test(fixture):
+    """Mutation checks use fresh disposable copies, including invalid attribution."""
+    fixture = Path(os.path.abspath(fixture))
+    baseline = audit(fixture)
+    need(baseline["schema_version"] == "3" and not baseline["pending"], "readability test needs a completed schema 3 fixture")
+    current = baseline["checkpoint"]
+    results = []
+
+    def patch(path, old, new):
+        text = read(path)
+        need(old in text, "mutation setup text missing")
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    def field(path, key, value):
+        old = next(line for line in read(path).splitlines() if line.startswith("| " + key + " |"))
+        patch(path, old, f"| {key} | {value} |")
+
+    def run(name, mutate=lambda r: None, expected=None, verify=None):
+        with tempfile.TemporaryDirectory(prefix="shared-memory-readable-") as temp:
+            root = Path(temp) / "memory"
+            shutil.copytree(fixture, root)
+            mutate(root)
+            try:
+                result = audit(root)
+            except Invalid as error:
+                need(expected is not None and expected in str(error), f"{name}: unexpected rejection: {error}")
+            else:
+                need(expected is None, name + ": invalid state accepted")
+                if verify:
+                    verify(result, root)
+            results.append({"test": name, "result": "passed"})
+
+    def view(root, name):
+        return root / "checkpoints" / current / name
+
+    def remove_row(root, filename, heading):
+        path = view(root, filename)
+        text = read(path)
+        rows = section(text, heading).splitlines()
+        data = next(line for line in rows[2:] if line.startswith("|") and not set(line.replace("|", "").replace(" ", "")) <= {"-"})
+        patch(path, data + "\n", "")
+
+    run("portable schema 3 snapshot")
+    run("missing overview rejected", lambda r: view(r, "OVERVIEW.md").unlink(), "missing file")
+    run("missing directory rejected", lambda r: view(r, "DIRECTORY.md").unlink(), "missing file")
+    run("mismatched overview checkpoint rejected", lambda r: field(view(r, "OVERVIEW.md"), "parent_checkpoint", "none"), "view checkpoint mismatch")
+    run("torn overview pointer rejected", lambda r: field(r / "START.md", "overview", "[OVERVIEW.md](START.md)"), "START checkpoint/link mismatch")
+    run("partial directory rejected", lambda r: patch(view(r, "DIRECTORY.md"), FOOTER, ""), "incomplete file")
+    run("missing session rejected", lambda r: remove_row(r, "DIRECTORY.md", "Sessions"), "directory omits")
+    run("missing work item rejected", lambda r: remove_row(r, "OVERVIEW.md", "Work"), "overview work mismatch")
+    run("missing change rejected", lambda r: remove_row(r, "OVERVIEW.md", "Changes"), "overview changes mismatch")
+    run("invented current state rejected", lambda r: patch(view(r, "OVERVIEW.md"), "| blocked |", "| done |"), "overview work mismatch")
+    run("invented role rejected", lambda r: patch(view(r, "DIRECTORY.md"), "| Implementation |", "| Administrator |"), "directory attribution")
+    run("snapshot qualifier required", lambda r: patch(view(r, "OVERVIEW.md"), "Last recorded state; not live activity.", "Live activity."), "snapshot semantics")
+    run("brief overview route required", lambda r: patch(view(r, "BRIEF.md"), "[OVERVIEW.md](OVERVIEW.md)", "overview"), "brief must link overview")
+    run("brief directory route required", lambda r: patch(view(r, "BRIEF.md"), "[DIRECTORY.md](DIRECTORY.md)", "directory"), "brief must link directory")
+    def metadata_in_summary(root):
+        path = next(root.glob("records/*/*.md"))
+        patch(path, "## Metadata\n\n", "")
+    run("metadata cannot become part of a human summary", metadata_in_summary, "separate summary")
+
+    def stale_next_action(root):
+        record = next((data, path) for path in root.glob("records/*/*.md") for data, _ in [meta(path, "record")] if data["parents"] != "none")
+        data, path = record
+        overview = view(root, "OVERVIEW.md")
+        patch(overview, "## Next action\n", "## Next action\n\n[Stale action](../../records/" + data["record_id"] + "/" + data["parents"] + ".md)\n")
+    run("next action cannot cite superseded work", stale_next_action, "overview next action cites unselected revision")
+
+    def duplicate(root):
+        path = next(p for p in (root / "agents").glob("*.md") if p.name != "README.md")
+        shutil.copyfile(path, path.with_name("duplicate--" + meta(path, "agent")[0]["agent_id"] + ".md"))
+    run("duplicate canonical identity rejected", duplicate, "ID/path collision")
+
+    def bad_slug(root):
+        path = next(p for p in (root / "agents").glob("*.md") if p.name != "README.md")
+        path.rename(path.with_name("BAD--" + meta(path, "agent")[0]["agent_id"] + ".md"))
+    run("nonportable registration filename rejected", bad_slug, "ID/path collision")
+
+    def owner(root, value):
+        path = next(p for p in root.glob("records/*/*.md") if meta(p, "record")[0]["kind"] == "task")
+        field(path, "x_owner", value)
+    run("unregistered owner rejected", lambda r: owner(r, "agt-" + str(uuid.uuid4())), "unknown work owner")
+
+    def missing_basis(root):
+        path = next(p for p in root.glob("records/*/*.md") if meta(p, "record")[0]["kind"] == "task")
+        field(path, "x_owner_basis", "unknown")
+    run("named owner without assignment basis rejected", missing_basis, "named owner needs assignment basis")
+
+    def bad_owner_view(root):
+        path = view(root, "OVERVIEW.md")
+        text = read(path)
+        row = next(line for line in text.splitlines() if "| task |" in line)
+        parts = cells(row)
+        parts[4] = "unknown"
+        patch(path, row, "| " + " | ".join(cell.replace("|", r"\|") for cell in parts) + " |")
+    run("owner copied incorrectly to overview rejected", bad_owner_view, "overview work mismatch")
+
+    def unknown_activity(root):
+        row = next(row for row in table(read(view(root, "DIRECTORY.md")), "Sessions", DIRECTORY_COLUMNS) if row[3] not in {"none", "unknown"})
+        contribution = local_target(view(root, "DIRECTORY.md"), LINK.fullmatch(row[3]).group(2))[0]
+        field(contribution, "recorded_at", "unknown")
+    run("unknown time cannot retain a claimed latest contribution", unknown_activity, "directory attribution")
+
+    def duplicate_directory(root):
+        path = view(root, "DIRECTORY.md")
+        row = next(line for line in read(path).splitlines() if "../../sessions/" in line)
+        patch(path, row, row + "\n" + row)
+    run("duplicate session row rejected", duplicate_directory, "duplicate directory session")
+
+    def duplicate_work(root):
+        path = view(root, "OVERVIEW.md")
+        row = next(line for line in read(path).splitlines() if "| task |" in line)
+        patch(path, row, row + "\n" + row)
+    run("duplicate work row rejected", duplicate_work, "overview work mismatch")
+
+    def candidate(root):
+        path = next(p for p in root.glob("records/*/*.md") if meta(p, "record")[0]["kind"] == "task")
+        data, text = meta(path, "record")
+        vid = "rev-" + str(uuid.uuid4())
+        new = path.with_name(vid + ".md")
+        new.write_text(text.replace(data["revision_id"], vid), encoding="utf-8")
+        field(new, "parents", data["revision_id"])
+    run("late candidates do not rewrite snapshot", candidate, verify=lambda result, root: need(len(result["unlisted_pending"]) == 1, "late candidate hidden"))
+
+    def extra_session(root):
+        path = next(p for p in (root / "sessions").glob("*.md") if p.name != "README.md")
+        data, text = meta(path, "session")
+        sid = "ses-" + str(uuid.uuid4())
+        (root / "sessions" / ("later--" + sid + ".md")).write_text(text.replace(data["session_id"], sid), encoding="utf-8")
+    run("later registration does not invalidate historical roster", extra_session)
+    def same_display_name(root):
+        agents = registry(root, "agents", "agent", "agent_id")
+        for _, _, path in agents.values():
+            field(path, "local_display_name", "Equal display name")
+        for cp in (root / "checkpoints").iterdir():
+            for name in ("OVERVIEW.md", "DIRECTORY.md"):
+                path = cp / name
+                path.write_text(read(path).replace("[Fixture Planner]", "[Equal display name]").replace("[Fixture Builder]", "[Equal display name]"), encoding="utf-8")
+    run("equal display names preserve distinct canonical identities", same_display_name, verify=lambda result, root: need(result["agents"] == 2, "identities collapsed"))
+    run("last recorded attribution matches source", verify=lambda result, root: need("Fixture Builder" in read(view(root, "DIRECTORY.md")) and "Fixture Planner" in read(view(root, "OVERVIEW.md")), "readable actors missing"))
     return results
 
 
@@ -840,8 +1162,9 @@ def main():
     parser.add_argument("--package", type=Path)
     parser.add_argument("--tracked", action="store_true")
     parser.add_argument("--instruction-test", type=Path)
+    parser.add_argument("--readability-test", type=Path)
     args = parser.parse_args()
-    need(args.roots or args.self_test or args.bootstrap_test or args.package or args.instruction_test, "supply a memory root or a check option")
+    need(args.roots or args.self_test or args.bootstrap_test or args.package or args.instruction_test or args.readability_test, "supply a memory root or a check option")
     result = {"memories": [audit(root) for root in args.roots]}
     if args.self_test:
         result["self_tests"] = self_test(args.self_test)
@@ -851,6 +1174,8 @@ def main():
         result["package"] = package_audit(args.package, args.tracked)
     if args.instruction_test:
         result["instruction_tests"] = instruction_test(args.instruction_test)
+    if args.readability_test:
+        result["readability_tests"] = readability_test(args.readability_test)
     print(json.dumps(result, ensure_ascii=True, indent=2))
 
 

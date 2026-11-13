@@ -24,8 +24,27 @@ This table defines the public acceptance contract for the portable kit. Private 
 | R18 | Make recent changes, ownership and pending work visible | Brief change/handoff section, checkpoint parent, pending table | Current versus prior checkpoint comparison |
 | R19 | Handle concurrent updates and interruptions reliably | Fresh candidate paths, one publisher, base recheck, conflict review | Fork, stale-base, partial-write and torn-pointer rejection scenarios |
 | R20 | Explain architecture choices and test agent instructions | Decision document, portable protocol, acceptance scenarios | Published validation report with explicit testing limits |
-
 | R21 | Capture explicit instructions throughout work, not only at setup | Instruction revisions, scoped RULES view, per-message capture and pre-action checks | Issue, amend, revoke, conflict, and late-arrival tests |
 | R22 | Keep development context out of publication | Ignore rules, explicit staging, public-only docs and synthetic examples | Staged-tree and full-history review |
+
+| R23 | Identify participants and responsibilities at a glance | Readable registration paths, DIRECTORY, introductory prose | Filename, identity collision, role and recorded-activity mutation checks |
+| R24 | Show work, ownership, changes and blockers without inventing live presence | OVERVIEW derived from selected records and parent checkpoint | Owner, omitted work/change rows, pending review and snapshot semantics checks |
+| R25 | Support an evolving initial public release | Product 0.1.0, independent schema 3, explicit legacy migration | Fresh schema 3 bootstrap and schema 1 to 2 to 3 history preservation |
+
+| R23 | Identify participants and responsibilities at a glance | Readable registration paths, DIRECTORY, introductory prose | Filename, identity collision, role and recorded-activity mutation checks |
+| R24 | Show work, ownership, changes and blockers without inventing live presence | OVERVIEW derived from selected records and parent checkpoint | Owner, omitted work/change rows, pending review and snapshot semantics checks |
+| R25 | Support an evolving initial public release | Product 0.1.0, independent schema 3, explicit legacy migration | Fresh schema 3 bootstrap and schema 1 to 2 to 3 history preservation |
+
+| R23 | Identify participants and responsibilities at a glance | Readable registration paths, DIRECTORY, introductory prose | Filename, identity collision, role and recorded-activity mutation checks |
+| R24 | Show work, ownership, changes and blockers without inventing live presence | OVERVIEW derived from selected records and parent checkpoint | Owner, omitted work/change rows, pending review and snapshot semantics checks |
+| R25 | Support an evolving initial public release | Product 0.1.0, independent schema 3, explicit legacy migration | Fresh schema 3 bootstrap and schema 1 to 2 to 3 history preservation |
+
+| R23 | Identify participants and responsibilities at a glance | Readable registration paths, DIRECTORY, introductory prose | Filename, identity collision, role and recorded-activity mutation checks |
+| R24 | Show work, ownership, changes and blockers without inventing live presence | OVERVIEW derived from selected records and parent checkpoint | Owner, omitted work/change rows, pending review and snapshot semantics checks |
+| R25 | Support an evolving initial public release | Product 0.1.0, independent schema 3, explicit legacy migration | Fresh schema 3 bootstrap and schema 1 to 2 to 3 history preservation |
+
+| R23 | Identify participants and responsibilities at a glance | Readable registration paths, DIRECTORY, introductory prose | Filename, identity collision, role and recorded-activity mutation checks |
+| R24 | Show work, ownership, changes and blockers without inventing live presence | OVERVIEW derived from selected records and parent checkpoint | Owner, omitted work/change rows, pending review and snapshot semantics checks |
+| R25 | Support an evolving initial public release | Product 0.1.0, independent schema 3, explicit legacy migration | Fresh schema 3 bootstrap and schema 1 to 2 to 3 history preservation |
 
 “Acceptance evidence” describes what should be checked. Actual results and remaining limits are recorded separately in the [validation report](validation-report.md).

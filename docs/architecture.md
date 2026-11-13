@@ -28,7 +28,7 @@ Use ordinary headings, tables, and relative links. Metadata is a small Markdown 
 
 ## A2. Separate a brief from the revision index
 
-Every checkpoint contains three publication files: `BRIEF.md`, `INDEX.md`, and `RULES.md`. They carry the same memory and checkpoint IDs. All three are completed and validated before `START.md` points to them.
+Every schema 3 checkpoint contains five publication files: `BRIEF.md`, `INDEX.md`, `RULES.md`, `OVERVIEW.md`, and `DIRECTORY.md`. They carry the same memory and checkpoint IDs. All five are completed and validated before `START.md` points to them.
 
 **Benefit:** a small-context agent reads the brief, then searches the index rather than loading history. The larger index records precise selections, including completed and archived material.
 
@@ -93,12 +93,52 @@ The starter includes its protocol, schema reference, and templates so a copied m
 
 ## Deliberate boundaries
 
-Version 2 has no background process, automatic identity discovery, authentication, distributed lock, automatic merge, token billing, or guaranteed model behavior. Git may provide an additional backup, but correct operation does not require it. The system supports cooperative agents and human review on files; its guarantees depend on that cooperation and reliable storage.
+Release 0.1.0 has no background process, automatic identity discovery, authentication, distributed lock, automatic merge, token billing, or guaranteed model behavior. Git may provide an additional backup, but correct operation does not require it. The system supports cooperative agents and human review on files; its guarantees depend on that cooperation and reliable storage.
 
 ## A9. Explicit instructions have a permanent reading path
 
-Version 2 adds an `instruction` record kind and a `RULES.md` view inside each checkpoint. Instructions can arrive in any message, review, or handoff. They are captured before dependent work, carry a declared scope and source, and stay visible until an evidenced amendment or revocation changes them.
+Schema 2 introduced an `instruction` record kind and a `RULES.md` view inside each checkpoint. Instructions can arrive in any message, review, or handoff. They are captured before dependent work, carry a declared scope and source, and stay visible until an evidenced amendment or revocation changes them.
 
 The view repeats each selected non-retired instruction's summary and metadata for inexpensive retrieval. A validator checks exact coverage and text against the selected revisions. Details and original wording remain in records; a summary is never independent authority. A concise brief always points to the rules, including in compact mode.
 
-This costs one small publication file and an additional read. It prevents a late instruction from disappearing among ordinary findings or being omitted to meet a brief word target. Version 1 history remains readable; migration adds a new version 2 checkpoint without rewriting it.
+This costs one small publication file and an additional read. It prevents a late instruction from disappearing among ordinary findings or being omitted to meet a brief word target. Schema 1 and 2 history remains readable; new publications use schema 3 without rewriting old files.
+
+## A10. Readable views belong to the checkpoint
+
+The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
+
+Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
+
+This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
+
+## A10. Readable views belong to the checkpoint
+
+The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
+
+Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
+
+This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
+
+## A10. Readable views belong to the checkpoint
+
+The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
+
+Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
+
+This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
+
+## A10. Readable views belong to the checkpoint
+
+The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
+
+Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
+
+This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.
+
+## A10. Readable views belong to the checkpoint
+
+The overview lists selected work, owners, changes from the parent, and pending review. The directory joins registration names with session roles and selected recorded contributions. Keeping both inside the checkpoint prevents a separately mutable dashboard from disagreeing with the published index. Their copied values are validated against their sources.
+
+Readable filename prefixes help folder browsing while full IDs retain uniqueness. Existing registration paths remain stable. Session roles can change across sessions; task owners are recorded separately from writers and performers. Unknown times prevent a claim about the latest contribution.
+
+This adds two publication files but no required initial machine read or runtime. People can navigate them; a compact agent still reads BRIEF, RULES and task-relevant records. These views report the selected snapshot and never imply live presence. Product release 0.1.0 and file schema 3 have distinct meanings, documented in the versioning policy.

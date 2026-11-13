@@ -1,8 +1,68 @@
 # Shared Agent Memory
 
+**Version 0.1.0** - an early, evolving Markdown memory kit. [Compatibility and versioning](docs/versioning.md) distinguish the product release from the file schema.
+
+**Version 0.1.0** - an early, evolving Markdown memory kit. [Compatibility and versioning](docs/versioning.md) distinguish the product release from the file schema.
+
+**Version 0.1.0** - an early, evolving Markdown memory kit. [Compatibility and versioning](docs/versioning.md) distinguish the product release from the file schema.
+
+**Version 0.1.0** - an early, evolving Markdown memory kit. [Compatibility and versioning](docs/versioning.md) distinguish the product release from the file schema.
+
+**Version 0.1.0** - an early, evolving Markdown memory kit. [Compatibility and versioning](docs/versioning.md) distinguish the product release from the file schema.
+
 A portable, Markdown-only memory system for people and AI agents working on the same project. A new participant can learn the goal, constraints, decisions, evidence, completed work, and next steps without reading the conversation history.
 
 The files are the product. An agent or a person follows the protocol to maintain them; no database, API, model, framework, package installation, or running service is required.
+
+## See it in one minute
+
+Open the [worked overview](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
+
+| Participant | Recorded responsibility | Work at the example checkpoint |
+| --- | --- | --- |
+| Fixture Planner | Planning and review, in separate sessions | Records the Builder's check and prepares the handoff. |
+| Fixture Builder | Implementation | Completed the sample check; schema work waits for the user's required fields. |
+| Fictional user | Required-field decision | The mandatory field list is still unknown. |
+
+## See it in one minute
+
+Open the [worked overview](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
+
+| Participant | Recorded responsibility | Work at the example checkpoint |
+| --- | --- | --- |
+| Fixture Planner | Planning and review, in separate sessions | Records the Builder's check and prepares the handoff. |
+| Fixture Builder | Implementation | Completed the sample check; schema work waits for the user's required fields. |
+| Fictional user | Required-field decision | The mandatory field list is still unknown. |
+
+## See it in one minute
+
+Open the [worked overview](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
+
+| Participant | Recorded responsibility | Work at the example checkpoint |
+| --- | --- | --- |
+| Fixture Planner | Planning and review, in separate sessions | Records the Builder's check and prepares the handoff. |
+| Fixture Builder | Implementation | Completed the sample check; schema work waits for the user's required fields. |
+| Fictional user | Required-field decision | The mandatory field list is still unknown. |
+
+## See it in one minute
+
+Open the [worked overview](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
+
+| Participant | Recorded responsibility | Work at the example checkpoint |
+| --- | --- | --- |
+| Fixture Planner | Planning and review, in separate sessions | Records the Builder's check and prepares the handoff. |
+| Fixture Builder | Implementation | Completed the sample check; schema work waits for the user's required fields. |
+| Fictional user | Required-field decision | The mandatory field list is still unknown. |
+
+## See it in one minute
+
+Open the [worked overview](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
+
+| Participant | Recorded responsibility | Work at the example checkpoint |
+| --- | --- | --- |
+| Fixture Planner | Planning and review, in separate sessions | Records the Builder's check and prepares the handoff. |
+| Fixture Builder | Implementation | Completed the sample check; schema work waits for the user's required fields. |
+| Fictional user | Required-field decision | The mandatory field list is still unknown. |
 
 ## Start here
 
@@ -25,7 +85,10 @@ The default language is English. To use another language, say, for example, **â€
 | `checkpoints/<id>/RULES.md` | Active user instructions and unresolved instruction changes, with scope and exact revision links. Read at every session start. |
 | `checkpoints/<id>/INDEX.md` | Links to the exact current revision of every record, including archived records; lists conflicts and review outcomes. |
 | `records/<record-id>/<revision-id>.md` | Facts, requirements, preferences, decisions, actions, questions, and tasks, with evidence and attribution. |
-| `agents/` and `sessions/` | Local participant identities and distinct work sessions. |
+| `checkpoints/<id>/OVERVIEW.md` | Work, owners, blockers, changes since the parent, and pending review. |
+| `checkpoints/<id>/DIRECTORY.md` | Named participants, declared roles, sessions, and last recorded contributions. |
+| `agents/<name>--<agent-id>.md` | A readable participant registration with a full unique ID. |
+| `sessions/<purpose>--<session-id>.md` | A separate work session, role, purpose, and continuity evidence. |
 | `sources/` | Optional evidence that would otherwise become unavailable, such as a user brief. |
 | `templates/` | Copyable forms for creating files. |
 
@@ -39,11 +102,37 @@ This is a cooperative file protocol. Markdown alone cannot enforce locks, authen
 
 ## Contents
 
+- [Documentation home](docs/README.md)
+- [Reading the project at a glance](docs/readability.md)
+- [Version 0.1.0 and compatibility](docs/versioning.md)
+- [Changelog](CHANGELOG.md)
+
+- [Documentation home](docs/README.md)
+- [Reading the project at a glance](docs/readability.md)
+- [Version 0.1.0 and compatibility](docs/versioning.md)
+- [Changelog](CHANGELOG.md)
+
+- [Documentation home](docs/README.md)
+- [Reading the project at a glance](docs/readability.md)
+- [Version 0.1.0 and compatibility](docs/versioning.md)
+- [Changelog](CHANGELOG.md)
+
+- [Documentation home](docs/README.md)
+- [Reading the project at a glance](docs/readability.md)
+- [Version 0.1.0 and compatibility](docs/versioning.md)
+- [Changelog](CHANGELOG.md)
+
+- [Documentation home](docs/README.md)
+- [Reading the project at a glance](docs/readability.md)
+- [Version 0.1.0 and compatibility](docs/versioning.md)
+- [Changelog](CHANGELOG.md)
+
 - [Architecture and tradeoffs](docs/architecture.md)
 - [Requirements and coverage](docs/requirements.md)
 - [Daily use, conflicts, recovery, and budgets](docs/operations.md)
 - [Copyable starter](starter/memory/START.md)
-- [Worked collaboration example](examples/two-agent-handoff/SCENARIO.md)
+- [Current worked example](examples/readable-handoff/SCENARIO.md)
+- [Legacy conflict and migration fixture](examples/two-agent-handoff/SCENARIO.md)
 - [Validation method and acceptance scenarios](docs/validation.md)
 - [Validation results](docs/validation-report.md)
 - [User instructions throughout a project](docs/user-instructions.md)

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 2 |
+| schema_version | 3 |
 | memory_id | <memory-id> |
 | checkpoint_id | <checkpoint-id> |
 | parent_checkpoint | none |
@@ -29,6 +29,8 @@ Keep binding constraints and current user preferences; cite selected records.
 Read [RULES.md](RULES.md) before work in every detail mode. It includes active rules and unresolved changes received at any stage, not only setup.
 
 ## Current state
+
+See [OVERVIEW.md](OVERVIEW.md) for work and changes, and [DIRECTORY.md](DIRECTORY.md) for participants and sessions. These are checkpoint snapshots.
 
 Say where the project stands and what changed in this checkpoint. Distinguish completed work from work in progress.
 

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| schema_version | 2 |
+| schema_version | 3 |
 | memory_id | <memory-id> |
 | checkpoint_id | <checkpoint-id> |
 | parent_checkpoint | none |

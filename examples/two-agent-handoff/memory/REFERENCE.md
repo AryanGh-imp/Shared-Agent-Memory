@@ -1,4 +1,4 @@
-# File contract and operating reference — version 2
+# File contract and operating reference - schema 3 (release 0.1.0)
 
 Use UTF-8 Markdown, portable relative links, and lowercase ASCII IDs. Normal prose may use the user's chosen language. All filenames below are case-sensitive for portability, even on a case-insensitive host.
 
@@ -9,11 +9,11 @@ memory/
   START.md
   PROTOCOL.md
   REFERENCE.md
-  templates/{agent,session,record,instruction,brief,index,rules}.md
-  agents/agt-<uuid>.md
-  sessions/ses-<uuid>.md
+  templates/{agent,session,record,instruction,brief,index,rules,overview,directory}.md
+  agents/<display-name>--agt-<uuid>.md
+  sessions/<short-purpose>--ses-<uuid>.md
   records/rec-<uuid>/rev-<uuid>.md
-  checkpoints/cp-<uuid>/{BRIEF,INDEX,RULES}.md
+  checkpoints/cp-<uuid>/{BRIEF,INDEX,RULES,OVERVIEW,DIRECTORY}.md
   sources/<descriptive-name>.md                 optional
 ```
 
@@ -27,16 +27,17 @@ Every completed identity, session, revision, checkpoint file, and `START.md` end
 
 | File | Required fields |
 | --- | --- |
-| All structured files | `schema_version` (2 for new files; 1 retained for legacy history), `memory_id` |
-| START | `current_checkpoint`, `brief`, `index`, `rules` |
+| All structured files | `schema_version` (3 for new files; 1 and 2 retained for legacy history), `memory_id` |
+| START | `current_checkpoint`, `brief`, `index`, `rules`, `overview`, `directory` |
 | Agent | `agent_id`, `local_display_name`, `registered_at`, `registered_by`, `identity_basis` |
-| Session | `session_id`, `agent_id`, `registered_at`, `started_at`, `previous_session`, `continuity_basis`, `platform`, `model_name`, `model_version`, `conversation_id`, `external_session_id` |
+| Session | `session_id`, `agent_id`, `registered_at`, `started_at`, `previous_session`, `continuity_basis`, `platform`, `model_name`, `model_version`, `conversation_id`, `external_session_id`, `x_role` |
 | Record revision | `record_id`, `revision_id`, `kind`, `state`, `validation`, `retention`, `priority`, `parents`, `agent_id`, `session_id`, `recorded_at`, `change_reason` |
 | BRIEF | `checkpoint_id`, `parent_checkpoint`, `created_by`, `session_id`, `created_at`, `next_publisher_session`, `publication_basis`, `language`, `detail_mode`, `read_budget_tokens`, `settings_basis` |
-| INDEX / RULES | `checkpoint_id`, `parent_checkpoint` |
+| INDEX / RULES / OVERVIEW / DIRECTORY | `checkpoint_id`, `parent_checkpoint` |
+| Task / action / question revision | Normal record fields plus `x_owner`, `x_owner_basis` |
 | Instruction revision | Normal record fields plus `x_authority`, `x_scope`, `x_applies_to`, `x_change_type` |
 
-An uninitialized starter has `memory_id: unassigned`, `current_checkpoint: none`, `brief: none`, `index: none`, and `rules: none`. No other structured instance may use `unassigned` as a memory ID. A published START links to the BRIEF, INDEX, and RULES within its named checkpoint. All three carry the same memory ID, checkpoint ID, and parent checkpoint. Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) when available, otherwise `unknown`. Do not invent time precision; use `unknown` and put a known partial date in prose.
+An uninitialized starter has `memory_id: unassigned`, `current_checkpoint: none`, `brief: none`, `index: none`, `rules: none`, `overview: none`, and `directory: none`. No other structured instance may use `unassigned` as a memory ID. A published START links to the BRIEF, INDEX, RULES, OVERVIEW, and DIRECTORY within its named checkpoint. All five carry the same memory ID, checkpoint ID, and parent checkpoint. Dates are UTC ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) when available, otherwise `unknown`. Do not invent time precision; use `unknown` and put a known partial date in prose.
 
 `next_publisher_session` names a registered local session or is `unassigned`. `created_by` and a record's `agent_id` must match the agent registered for their `session_id`. A reused agent's session lists its prior session when known and an explicit continuity basis. External identity descriptors are session observations, not permanent identity keys. Describe the basis for them in `Metadata provenance`; use `unknown` for descriptors you cannot access.
 
@@ -113,16 +114,53 @@ Host permissions, identity authentication, atomic filesystem operations, transpo
 
 ## Instruction records and rules view
 
-Version 2 instructions require `x_authority: user`, `x_scope: project|task|session`, a concrete `x_applies_to`, and `x_change_type: issue|amend|revoke|clarify`. Project scope uses `all`; task/session scope names the target. These are separate literal values, not a combined string. A proposal by a contributor belongs in a decision, not a confirmed user instruction.
+Schema 2 and 3 instructions require `x_authority: user`, `x_scope: project|task|session`, a concrete `x_applies_to`, and `x_change_type: issue|amend|revoke|clarify`. Project scope uses `all`; task/session scope names the target. These are separate literal values, not a combined string. A proposal by a contributor belongs in a decision, not a confirmed user instruction.
 
 Every instruction has nonempty `User wording` and `Applicability` sections and user evidence. Accepted instructions are confirmed, active, and critical. Proposed/disputed instructions remain active and critical while awaiting clarification. Retired instructions require confirmed revocation evidence, archived retention, and `revoke`; only retired instructions may use `revoke`. Amendments, clarifications, and revocations require parents. Never change an instruction record back into another kind to remove its protection.
 
 RULES has `Active instructions` columns **Instruction, Revision, State, Scope, Applies to, Validation, Rule**. Include exactly every selected instruction whose state is not retired, including proposed instructions visibly marked as such. Revision links target the same selections as INDEX; metadata and whitespace-normalized Summary text must match. This prevents accidental omission or stale duplicated wording. Retired instructions stay in INDEX and history.
 
-The `Pending instruction changes` table has **Instruction, Revision, Issue** and exactly mirrors instruction candidates in INDEX. Later files are found by the ordinary pending inventory; a direct new instruction still controls before publication. All scopes are shown; applicability must be checked before acting. Empty tables use a following `None.` paragraph. A version 2 brief has `Explicit user instructions` with a link to its checkpoint's RULES.md, even with no instructions.
+The `Pending instruction changes` table has **Instruction, Revision, Issue** and exactly mirrors instruction candidates in INDEX. Later files are found by the ordinary pending inventory; a direct new instruction still controls before publication. All scopes are shown; applicability must be checked before acting. Empty tables use a following `None.` paragraph. A schema 2 or 3 brief has `Explicit user instructions` with a link to its checkpoint's RULES.md, even with no instructions.
 
 RULES is part of the immutable checkpoint, with matching schema, memory, checkpoint and parent IDs. START points to it. Its word count is separate from the brief target; compact mode must never omit rules to fit that target. Structural checks cannot prove user identity, assess scope intent, or establish that every chat message was captured.
 
 ## Version 2 migration
 
-The validator reads versions 1 and 2. Preserve version 1 revisions and checkpoints. New publications use version 2; unchanged version 1 records may stay selected. Update the protocol, reference, and templates, review available user evidence, and create instruction revisions for operative explicit rules. An unsupported import remains proposed. Create a version 2 checkpoint with BRIEF, INDEX, RULES and the previous checkpoint as parent; carry all selections and dispositions forward. Replace START last with version 2 and all three links. Do not downgrade a version 2 publication chain or relabel an instruction as an ordinary record.
+Historical schema 2 migration introduced the rules view. The current validator reads schemas 1, 2 and 3. Preserve schema 1 revisions and checkpoints. A historical schema 2 checkpoint may select unchanged schema 1 records; new publications now use schema 3 as described below. Update the protocol, reference, and templates, review available user evidence, and create instruction revisions for operative explicit rules. An unsupported import remains proposed. Create a version 2 checkpoint with BRIEF, INDEX, RULES and the previous checkpoint as parent; carry all selections and dispositions forward. Replace START last with version 2 and all three links. Do not downgrade a version 2 publication chain or relabel an instruction as an ordinary record.
+
+## Readable registration names
+
+For new schema 3 agent and session files, use a lowercase ASCII slug of 1-48 characters: words containing a-z and 0-9 joined by single hyphens. Append `--` and the full prefixed UUID. For example, `fixture-builder--agt-2c3568b2-0b38-4d6d-91b4-9e883f619a42.md`. Two equal names remain distinct through their full IDs. IDs in metadata, not labels or slug fragments, resolve identity.
+
+Keep existing schema 1 and 2 registration paths unchanged. There must be exactly one registration per ID; do not create an alias copy. Never rename an established registration to reflect a role change: a later session declares the new role. A context correction may explain a wrong name without overwriting history. `agents/README.md` and `sessions/README.md` are optional static navigation guides, excluded from registry discovery.
+
+An agent/session file begins with a short human introduction; a record starts with its `Summary` before the first metadata table. The first `Field / Value` table remains the metadata source. Session `x_role` is a declared responsibility or `unknown`, not authenticated identity or permission. Keep the `Session purpose` section short enough to use as a directory link label.
+
+## Work ownership
+
+Schema 3 task, action, and question revisions require `x_owner` and `x_owner_basis`. An owner is a registered agent ID, `user`, `unassigned` (known not assigned), or `unknown` (assignment unavailable). A named owner needs an identifiable assignment basis. Evidence identifies who actually performed work separately. The recorder's ID must never be substituted for an unknown owner. Legacy records without these fields display `unknown`; migrate a known assignment through a new supported revision.
+
+## Overview and participant directory
+
+Every schema 3 checkpoint includes immutable `OVERVIEW.md` and `DIRECTORY.md`. Both carry matching checkpoint metadata and the sentence **Last recorded state; not live activity.** BRIEF links to both. START links to all five checkpoint files; readers validate those links before trusting a view. Views are checked copies of source data, not independent facts. Overview/directory reads are optional for compact machine retrieval; BRIEF and RULES remain mandatory.
+
+OVERVIEW has the exact tables in its template:
+
+- `Work`: every selected active task, action, and question, including completed active work. Item links use the exact selected revision's title. Copy kind, state, validation and normalized Summary; owner comes from x_owner or unknown for legacy data. Registered owners link to their registration with local_display_name as label.
+- `Changes`: every added or revised selection compared with the parent checkpoint; initial publication lists all selections as added. Copy the title and Summary. Link the actual writer by local_display_name and session by normalized Session purpose plus ` / ` plus the first 12 characters of the session ID. This is recording attribution, not a performer claim.
+- `Pending review`: exactly the INDEX pending table, with no omitted issue or owner. Later candidates are outside this reviewed snapshot and require inventory.
+- `Next action`: concise prose supported by selected records, including owner and prerequisite or explicit unknown. This section cannot create assignments or override RULES.
+
+DIRECTORY has one `Sessions` table with **Participant, Role, Session, Last recorded contribution, Recorded at**. One row represents one inspected session. Include the checkpoint writer, designated next publisher, and writers of all selected and listed pending revisions. Additional inspected sessions may be listed, including sessions of assigned owners. A later registration does not retroactively change a historical roster. Work links the registration of each known owner even when that participant has no inspected session in this directory.
+
+Participant and session links use the same labels as Changes. Role copies session x_role, or unknown for a legacy session. For each listed session, consider only revisions selected by this checkpoint and written by that session. Show the uniquely latest recorded_at revision using its title as label. If any relevant time is unknown or the latest time is tied, use unknown in both last-contribution and time cells; if there are no contributions use none / unknown. Never choose a winner by filename or filesystem modification time. This is the latest recorded contribution within the snapshot, not a heartbeat or guarantee of present activity. The directory does not assert which session is currently running.
+
+A manually maintained view follows the same contract as an optional renderer. Empty tables are followed by `None.`. Escape literal vertical bars in cells. A validator checks all copied fields, links, coverage and change rows; a human still checks assignment evidence and the next action.
+
+## Schema 3 migration
+
+Release 0.1.0 uses schema 3. Product releases and integer file schemas are separate identifiers. Schema 1 and 2 remain readable historical formats, with no promise that future 0.x releases preserve every authoring contract.
+
+Inventory and back up the current memory; coordinate one publisher. Preserve old identities, sessions, revisions and checkpoints byte for byte. Update the portable protocol, reference and templates. Register any new writer/session using readable paths. Review user rules (including a schema 1 memory's existing requirements) and uncertain imported claims. Create instruction revisions where needed, and new work revisions for verified ownership; never fabricate a missing source or role.
+
+Create a schema 3 checkpoint with the old checkpoint as parent, carrying every selection and disposition forward. Existing schema 1/2 records may remain selected. Build RULES plus the two readable views, validate them, and replace START last with schema 3 and all five links. Keep legacy paths and original IDs; do not relabel old files as schema 3. Older writers must stop at an unknown schema. Recovery from a failed migration uses the last known published pointer, not the newest folder. A later publication must never downgrade schema.

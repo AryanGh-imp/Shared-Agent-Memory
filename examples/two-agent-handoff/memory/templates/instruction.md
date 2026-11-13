@@ -1,8 +1,15 @@
 # <Short record title>
 
+## Summary
+
+State the complete operative user rule in a concise paragraph. Preserve conditions and exceptions. Do not confuse an instruction with evidence that its requested work is done.
+
+
+## Metadata
+
 | Field | Value |
 | --- | --- |
-| schema_version | 2 |
+| schema_version | 3 |
 | memory_id | <memory-id> |
 | record_id | <record-id> |
 | revision_id | <revision-id> |
@@ -20,10 +27,6 @@
 | x_scope | project |
 | x_applies_to | all |
 | x_change_type | issue |
-
-## Summary
-
-State the complete operative user rule in a concise paragraph. Preserve conditions and exceptions. Do not confuse an instruction with evidence that its requested work is done.
 
 ## Evidence and attribution
 

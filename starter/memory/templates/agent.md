@@ -1,8 +1,10 @@
 # Participant: <local display name>
 
+<A short introduction: local name and the purpose of this registration. Do not claim a provider identity.>
+
 | Field | Value |
 | --- | --- |
-| schema_version | 2 |
+| schema_version | 3 |
 | memory_id | <memory-id> |
 | agent_id | <agent-id> |
 | local_display_name | <locally assigned name> |
