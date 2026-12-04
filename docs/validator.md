@@ -14,12 +14,25 @@ Paths are relative to your working directory. Run `--package . --tracked` from t
 
 Use `--package .` for a draft check of the working tree. This mode skips the repository's local memory and development directories. Both modes check the public Markdown and repository `.gitignore`, common privacy patterns, and local Markdown links, including filename case and heading anchors. Package checks also reject duplicate headings, repeated long prose blocks, duplicate rows and malformed tables outside fenced code, and verify synchronized protocol, reference, templates and registry guides. The editorial checks follow this kit's conventions. Template placeholder links and links inside code blocks are excluded. Link checks run locally.
 
+## Look up selected knowledge
+
+Run the optional lookup with a memory folder and a few words from an INDEX title. For example, the fictional exporter has a confirmed finding about its sample titles.
+
+```text
+python /path/to/validate_memory.py --lookup examples/readable-handoff/memory --query "sample titles" --kind finding
+```
+
+Lookup reads START and the selected checkpoint, then verifies the exact revisions it returns. Each term must occur in the title, ignoring case. Omit `--query` to browse by kind. Active selections are used by default. Add `--include-archived` to inspect retained archival selections or change the default cap of 20 with `--limit`. Use the matches to open the exact revision and supporting evidence. A short title search can miss a claim described only in the body.
+
+Read the returned brief and rules before relying on a match. `candidate_inventory: not_checked` describes the lookup scope. Run the validator with the memory folder as a positional argument for a full integrity and candidate review. Its `candidate_records` contains exact paths, lifecycle state, writer and session IDs, parents, selected base, and whether the checkpoint lists each candidate. Review relevant later arrivals, especially proposed instruction changes, before dependent work.
+
 The program checks structure, declared attribution, history and selections. It cannot authenticate an author, prove a publication lock, judge semantic evidence, detect every contradiction, measure exact tokens, or test a model's instruction-following behavior. A structurally valid candidate remains a candidate until published. Inspect reported pending revisions before relying on changed information. Unpublished checkpoint folders are reported separately; a folder's presence never proves publication. A publisher-grant mismatch is flagged for human review because coordinated recovery may legitimately replace an unavailable publisher, and the validator cannot authenticate that authority.
 
 ```python
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import json
 import os
@@ -60,6 +73,9 @@ BRIEF_HEADINGS = [
     "Next actions and handoff",
 ]
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+RECORD_ECHO = ("kind", "state", "validation", "retention", "priority")
+SELECTED_COLUMNS = ["Record", "Revision", *(field.title() for field in RECORD_ECHO), "Title"]
+PENDING_COLUMNS = ["Record", "Revision", "Against", "Issue", "Owner"]
 PUBLIC_FILES = {"README.md", "AGENTS.md", "CHANGELOG.md", ".gitignore"}
 PUBLIC_DIRECTORIES = {"docs", "starter", "examples"}
 WORKTREE_EXCLUDED_ROOTS = {".git", ".idea", ".vscode", "memory", "private", "local"}
@@ -305,6 +321,90 @@ def check_rules(directory, brief, brief_text, selected, pending, records, index_
     return len(required), len(text.split("## Active instructions\n", 1)[1].split(FOOTER)[0].split())
 
 
+def checkpoint_paths(root, start):
+    """Resolve exactly the view paths declared by the selected START pointer."""
+    names = ["brief", "index"]
+    if start["schema_version"] in {"2", "3"}:
+        names.append("rules")
+    if start["schema_version"] == "3":
+        names.extend(("overview", "directory"))
+    directory = root / "checkpoints" / start["current_checkpoint"]
+    paths = {name: directory / (name.upper() + ".md") for name in names}
+    for field, path in paths.items():
+        match = LINK.fullmatch(start[field])
+        need(match is not None, f"invalid START {field} link")
+        need(local_target(root / "START.md", match.group(2)) == (path, ""), f"START checkpoint/link mismatch: {field}")
+    return paths
+
+
+def lookup(root, query="", kind=None, include_archived=False, limit=20):
+    """Find selected records within one published checkpoint."""
+    need(limit > 0, "lookup limit must be positive")
+    root = Path(root).resolve()
+
+    def snapshot_meta(path, file_kind):
+        try:
+            physical_path = path.resolve()
+        except RuntimeError as error:
+            raise Invalid(f"unresolvable snapshot path: {path.relative_to(root)}") from error
+        need(physical_path == path and exact_path(path, root), f"missing or noncanonical snapshot path: {path.relative_to(root)}")
+        return meta(path, file_kind)
+
+    start_path = root / "START.md"
+    start, start_text = snapshot_meta(start_path, "start")
+    mem, checkpoint, schema = (start[key] for key in ("memory_id", "current_checkpoint", "schema_version"))
+    need(checkpoint != "none", "initialize the memory before lookup")
+    identifier(mem, "mem")
+    identifier(checkpoint, "cp")
+    paths = checkpoint_paths(root, start)
+    views = {name: snapshot_meta(path, name) for name, path in paths.items()}
+    parent = views["brief"][0]["parent_checkpoint"]
+    if parent != "none":
+        identifier(parent, "cp")
+    for name, (data, _) in views.items():
+        need((data["memory_id"], data["checkpoint_id"], data["schema_version"], data["parent_checkpoint"]) ==
+             (mem, checkpoint, schema, parent), f"lookup checkpoint/view mismatch: {name}")
+
+    _, index_text = views["index"]
+    rows = table(index_text, "Selected records", SELECTED_COLUMNS)
+    need(rows, "empty initialized checkpoint")
+    candidates = table(index_text, "Pending candidates", PENDING_COLUMNS)
+    terms = query.casefold().split()
+    matches, seen = [], set()
+    for record_id, value, *echo, title in rows:
+        identifier(record_id, "rec")
+        need(record_id not in seen, f"duplicate selection: {record_id}")
+        seen.add(record_id)
+        selected_kind, state, validation, retention, priority = echo
+        need(selected_kind in STATES and state in STATES[selected_kind] and validation in VALIDATION and
+             (state != "hypothesis" or validation != "confirmed") and
+             retention in {"active", "archived"} and priority in {"critical", "normal", "optional"},
+             f"invalid selected metadata: {record_id}")
+        link = LINK.fullmatch(value)
+        need(link is not None, f"invalid selected revision link: {record_id}")
+        revision, href = link.groups()
+        identifier(revision, "rev")
+        expected = root / "records" / record_id / (revision + ".md")
+        need(local_target(paths["index"], href) == (expected, ""), f"revision link/path mismatch: {revision}")
+        if (kind is None or selected_kind == kind) and (include_archived or retention == "active") and all(term in title.casefold() for term in terms):
+            matches.append((record_id, revision, expected, echo, title))
+
+    results = []
+    for record_id, revision, path, echo, title in matches[:limit]:
+        data, _ = snapshot_meta(path, "record")
+        need((data["memory_id"], data["record_id"], data["revision_id"]) ==
+             (mem, record_id, revision), f"record identity differs from selection: {revision}")
+        need([data[key] for key in RECORD_ECHO] == echo and int(data["schema_version"]) <= int(schema),
+             f"index metadata mismatch: {revision}")
+        results.append({"record_id": record_id, "revision_id": revision, "path": path.relative_to(root).as_posix(),
+                        "title": title, **dict(zip(RECORD_ECHO, echo))})
+    need(read(start_path) == start_text, "START changed during lookup; retry")
+    return {"schema_version": schema, "checkpoint": checkpoint,
+            "paths": {name: path.relative_to(root).as_posix() for name, path in paths.items()},
+            "candidate_inventory": "not_checked", "listed_candidate_count": len(candidates),
+            "total_matches": len(matches), "matches": results}
+
+
 def audit(root):
     root = Path(os.path.abspath(root))
     start, _ = meta(root / "START.md", "start")
@@ -404,12 +504,12 @@ def audit(root):
         for heading in BRIEF_HEADINGS:
             need("## " + heading + "\n" in brief_text, f"missing brief section: {cid}: {heading}")
         selected = {}
-        for row in table(index_text, "Selected records", ["Record", "Revision", "Kind", "State", "Validation", "Retention", "Priority", "Title"]):
+        for row in table(index_text, "Selected records", SELECTED_COLUMNS):
             record_id, value, *echo = row
             vid = linked_revision(value, index_path, records)
             data = records[vid][0]
             need(record_id == data["record_id"] and record_id not in selected, f"duplicate or mismatched selection: {cid}")
-            need(echo[:5] == [data[k] for k in ("kind", "state", "validation", "retention", "priority")], f"index metadata mismatch: {cid}: {vid}")
+            need(echo[:-1] == [data[k] for k in RECORD_ECHO], f"index metadata mismatch: {cid}: {vid}")
             need(int(data["schema_version"]) <= int(brief["schema_version"]), "record newer than checkpoint schema")
             selected[record_id] = vid
         need(selected, f"empty initialized checkpoint: {cid}")
@@ -421,7 +521,7 @@ def audit(root):
             need(outcome in {"rejected", "duplicate"} and reason not in {"", "none", "unknown"}, f"invalid disposition: {vid}")
             disposed[vid] = (outcome, reason)
         pending = set()
-        for record_id, value, against, issue, owner in table(index_text, "Pending candidates", ["Record", "Revision", "Against", "Issue", "Owner"]):
+        for record_id, value, against, issue, owner in table(index_text, "Pending candidates", PENDING_COLUMNS):
             vid = linked_revision(value, index_path, records)
             need(vid not in accepted and vid not in disposed and vid not in pending, f"invalid pending candidate: {vid}")
             need(records[vid][0]["record_id"] == record_id, f"pending record mismatch: {vid}")
@@ -458,15 +558,7 @@ def audit(root):
     current = start["current_checkpoint"]
     need(current in checkpoints, "pointer selects missing checkpoint")
     need(start["schema_version"] == checkpoints[current]["brief"]["schema_version"], "START checkpoint schema mismatch")
-    pointer_files = [("brief", "BRIEF.md"), ("index", "INDEX.md")]
-    if start["schema_version"] in {"2", "3"}:
-        pointer_files.append(("rules", "RULES.md"))
-    if start["schema_version"] == "3":
-        pointer_files.extend((("overview", "OVERVIEW.md"), ("directory", "DIRECTORY.md")))
-    for field, filename in pointer_files:
-        match = LINK.fullmatch(start[field])
-        need(match is not None, f"invalid START {field} link")
-        need(local_target(root / "START.md", match.group(2)) == (root / "checkpoints" / current / filename, ""), f"START checkpoint/link mismatch: {field}")
+    checkpoint_paths(root, start)
     cp = checkpoints[current]
     published_chain = closure([current], cp_parents, "checkpoint")
     unpublished_checkpoints = sorted(set(checkpoints) - published_chain)
@@ -477,8 +569,19 @@ def audit(root):
             if granted not in {"unassigned", checkpoints[cid]["brief"]["session_id"]}:
                 publisher_reviews.append(cid)
     pending = set(records) - cp["accepted"] - cp["disposed"].keys()
+    candidate_records = []
+    for vid in sorted(pending):
+        data, _, path = records[vid]
+        record_id = data["record_id"]
+        candidate_records.append({
+            "record_id": record_id, "revision_id": vid, "path": path.relative_to(root).as_posix(),
+            "kind": data["kind"], "state": data["state"], "validation": data["validation"],
+            "agent_id": data["agent_id"], "session_id": data["session_id"],
+            "selected_revision": cp["selected"].get(record_id), "parents": parents[vid],
+            "listed_at_checkpoint": vid in cp["pending"],
+        })
     target = {"compact": 250, "standard": 600, "extended": 1200}[cp["brief"]["detail_mode"]]
-    return {"root": str(root), "initialized": True, "schema_version": start["schema_version"], "checkpoint": current, "agents": len(agents), "sessions": len(sessions), "records": len(cp["selected"]), "revisions": len(records), "checkpoints": len(checkpoints), "pending": sorted(pending), "unlisted_pending": sorted(pending - cp["pending"]), "unpublished_checkpoints": unpublished_checkpoints, "publisher_reviews_required": sorted(publisher_reviews), "active_instructions": cp["instruction_count"], "rules_words": cp["rules_words"], "legacy_schema": start["schema_version"] == "1", "brief_words": cp["words"], "word_target_exceeded": cp["words"] > target, "links": check_links(root)}
+    return {"root": str(root), "initialized": True, "schema_version": start["schema_version"], "checkpoint": current, "agents": len(agents), "sessions": len(sessions), "records": len(cp["selected"]), "revisions": len(records), "checkpoints": len(checkpoints), "pending": sorted(pending), "unlisted_pending": sorted(pending - cp["pending"]), "candidate_records": candidate_records, "unpublished_checkpoints": unpublished_checkpoints, "publisher_reviews_required": sorted(publisher_reviews), "active_instructions": cp["instruction_count"], "rules_words": cp["rules_words"], "legacy_schema": start["schema_version"] == "1", "brief_words": cp["words"], "word_target_exceeded": cp["words"] > target, "links": check_links(root)}
 
 
 def markdown_lines(text):
@@ -945,6 +1048,11 @@ def self_test(fixture):
     long_graph = {str(i): [str(i - 1)] if i else [] for i in range(2000)}
     need(len(closure(["1999"], long_graph, "long-history")) == 2000, "long ancestry failed")
     results.append({"test": "long ancestry without recursion overflow", "result": "passed"})
+    visible = lookup(fixture, "cloud synchronization", "decision")
+    archived = lookup(fixture, "cloud synchronization", "decision", include_archived=True)
+    need(not visible["matches"] and len(archived["matches"]) == 1 and archived["matches"][0]["retention"] == "archived",
+         "archived decisions have incorrect lookup visibility")
+    results.append({"test": "lookup respects archival status in schema 1", "result": "passed"})
     return results
 
 
@@ -1202,7 +1310,6 @@ def instruction_test(fixture):
 DIRECTORY_COLUMNS = ["Participant", "Role", "Session", "Last recorded contribution", "Recorded at"]
 WORK_COLUMNS = ["Item", "Kind", "State", "Validation", "Owner", "Summary"]
 CHANGE_COLUMNS = ["Item", "Change", "Recorded by", "Session", "Summary"]
-PENDING_COLUMNS = ["Record", "Revision", "Against", "Issue", "Owner"]
 
 
 def named_link(entry, directory, label=None):
@@ -1491,6 +1598,113 @@ def readability_test(fixture):
     return results
 
 
+def lookup_test(fixture):
+    """Exercise targeted retrieval and interrupted publication on a disposable memory."""
+    results = []
+
+    def passed(name):
+        results.append({"test": name, "result": "passed"})
+
+    def reject(action, expected):
+        try:
+            action()
+        except Invalid as error:
+            need(expected in str(error), f"unexpected rejection: {error}")
+        else:
+            raise Invalid(f"expected rejection: {expected}")
+
+    query = "Sample TITLES"
+    selected = lookup(fixture, query, "finding")
+    need(selected["total_matches"] == 1 and selected["matches"][0]["validation"] == "confirmed",
+         "lookup missed the confirmed selected finding")
+    match = selected["matches"][0]
+    need(selected["candidate_inventory"] == "not_checked" and selected["paths"]["rules"].endswith("/RULES.md"),
+         "lookup concealed the limits of its read scope")
+    passed("lookup returns a verified selected path and candidate coverage")
+
+    bounded = lookup(fixture, limit=1)
+    need(len(bounded["matches"]) == 1 and bounded["total_matches"] == lookup(fixture)["total_matches"] > 1,
+         "lookup limit hid the number of matches")
+    passed("lookup limits output while preserving the total")
+
+    with tempfile.TemporaryDirectory(prefix="shared-memory-lookup-") as temp:
+        root = Path(temp) / "memory"
+        shutil.copytree(fixture, root)
+        record_path = root / match["path"]
+        original = record_path.read_bytes()
+        record_path.write_text(read(record_path).replace("| validation | confirmed |", "| validation | unverified |"),
+                               encoding="utf-8")
+        reject(lambda: lookup(root, query, "finding"), "index metadata mismatch")
+        record_path.write_bytes(original)
+        passed("lookup rejects a selected revision with different lifecycle metadata")
+
+        agents = registry(root, "agents", "agent", "agent_id")
+        sessions = registry(root, "sessions", "session", "session_id")
+        actor_sessions = {data["agent_id"]: sid for sid, (data, _, _) in sessions.items()}
+        need(len(actor_sessions) == 2 and actor_sessions.keys() == agents.keys(), "lookup needs two fictional creators")
+        source = read(record_path)
+
+        def write_sibling(actor):
+            agent, session, claim = actor
+            revision = "rev-" + str(uuid.uuid4())
+            metadata = {
+                "revision_id": revision, "parents": match["revision_id"], "agent_id": agent, "session_id": session,
+                "state": "hypothesis", "validation": "unverified", "change_reason": "Test a competing fictional observation.",
+            }
+            content = source
+            for name, value in metadata.items():
+                content, count = re.subn(r"(?m)^\| " + name + r" \| .* \|$",
+                                         lambda _: f"| {name} | {value} |", content)
+                need(count == 1, f"missing sibling metadata: {name}")
+            content = re.sub(r"(?ms)^## Summary\n.*?(?=^## )", "## Summary\n\n" + claim + "\n\n", content, count=1)
+            with record_path.with_name(revision + ".md").open("x", encoding="utf-8") as stream:
+                stream.write(content)
+            return revision
+
+        claims = ("One fictional title may have changed.", "Each fictional title may have been preserved.")
+        actors = [(agent, session, claim) for (agent, session), claim in zip(sorted(actor_sessions.items()), claims)]
+        with ThreadPoolExecutor(max_workers=2) as authors:
+            siblings = set(authors.map(write_sibling, actors))
+        inventory = audit(root)
+        pending = inventory["candidate_records"]
+        need(len(siblings) == 2 and set(inventory["unlisted_pending"]) == siblings and len(pending) == 2 and
+             {row["agent_id"]: row["session_id"] for row in pending} == actor_sessions and
+             all(row["parents"] == [match["revision_id"]] and row["selected_revision"] == match["revision_id"]
+                 and row["kind"] == "finding" and row["validation"] == "unverified" and
+                 not row["listed_at_checkpoint"] and (root / row["path"]).is_file() for row in pending),
+             "late sibling proposals lost their paths, state, or common base")
+        need(lookup(root, query, "finding") == selected, "candidate replaced a published selection")
+        passed("concurrent late counterclaims survive without replacing the selected finding")
+
+        pointer = root / "START.md"
+        current_pointer = pointer.read_bytes()
+        brief, _ = meta(root / selected["paths"]["brief"], "brief")
+        previous = brief["parent_checkpoint"]
+        pointer.write_text(read(pointer).replace(selected["checkpoint"], previous), encoding="utf-8")
+        need(lookup(root, query, "finding")["checkpoint"] == previous
+             and selected["checkpoint"] in audit(root)["unpublished_checkpoints"], "prepared checkpoint became current too soon")
+        passed("an interruption before pointer replacement preserves the previous publication")
+        complete_pointer = Path(temp) / "next-pointer"
+        complete_pointer.write_bytes(current_pointer)
+        os.replace(complete_pointer, pointer)
+        need(lookup(root, query, "finding") == selected, "finished pointer did not select the prepared publication")
+        passed("atomic pointer replacement exposes the complete prepared publication")
+
+        record_path.unlink()
+        reject(lambda: lookup(root, query, "finding"), "missing or noncanonical snapshot path")
+        record_path.write_bytes(original)
+        need(lookup(root, query, "finding") == selected, "restored revision did not restore lookup")
+        passed("missing selected revision fails and recovery restores the data")
+
+        draft = record_path.with_name("rev-" + str(uuid.uuid4()) + ".md")
+        draft.write_text("# Interrupted fictional draft\n", encoding="utf-8")
+        need(lookup(root, query, "finding") == selected, "unpublished draft disrupted the selected lookup")
+        reject(lambda: audit(root), "incomplete file")
+        passed("incomplete draft leaves the snapshot readable and fails the full audit")
+
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("roots", nargs="*", type=Path)
@@ -1501,9 +1715,19 @@ def main():
     parser.add_argument("--tracked", action="store_true")
     parser.add_argument("--instruction-test", type=Path)
     parser.add_argument("--readability-test", type=Path)
+    parser.add_argument("--lookup", type=Path, help="search selected record titles in the published checkpoint")
+    parser.add_argument("--query", help="whitespace-separated title terms")
+    parser.add_argument("--kind", choices=tuple(STATES), help="filter lookup results by record kind")
+    parser.add_argument("--include-archived", action="store_true", help="include archived selections in lookup")
+    parser.add_argument("--limit", type=int, help="maximum lookup results (default: 20)")
     args = parser.parse_args()
-    need(args.roots or args.self_test or args.bootstrap_test or args.package or args.instruction_test or args.readability_test or args.package_test, "supply a memory root or a check option")
+    need(args.roots or args.self_test or args.bootstrap_test or args.package or args.instruction_test or args.readability_test or args.package_test or args.lookup, "supply a memory root or a check option")
+    lookup_options = args.query is not None or args.kind or args.include_archived or args.limit is not None
+    need(not lookup_options or args.lookup, "lookup options require --lookup")
     result = {"memories": [audit(root) for root in args.roots]}
+    if args.lookup:
+        limit = args.limit if args.limit is not None else 20
+        result["lookup"] = lookup(args.lookup, args.query or "", args.kind, args.include_archived, limit)
     if args.self_test:
         result["self_tests"] = self_test(args.self_test)
     if args.bootstrap_test:
@@ -1517,6 +1741,7 @@ def main():
         result["instruction_tests"] = instruction_test(args.instruction_test)
     if args.readability_test:
         result["readability_tests"] = readability_test(args.readability_test)
+        result["lookup_tests"] = lookup_test(args.readability_test)
     print(json.dumps(result, ensure_ascii=True, indent=2))
 
 

@@ -67,6 +67,10 @@ The instruction test migrates its actual schema 2 lifecycle result to schema 3, 
 
 For a human walkthrough, start at the current example's START without opening its scenario. Identify the blocked task, owner, missing answer, completed work, performer, recorder, and their separate sessions. Then compare with the scenario. Describe this as a walkthrough unless a new independent reader actually performed it.
 
+## Scoped lookup and recovery
+
+The readability test also exercises the published-title lookup, concurrent sibling writes, and interruptions before and after replacing START. It verifies explicit candidate coverage, limits, selected metadata, archival visibility in the legacy suite, and restoration from a disposable copy. Use the [engineering review](engineering-review.md#f-scenario-results) for the observed results and the limits of the synthetic workload.
+
 ## Editorial and staged-package regressions
 
 Run `--package . --package-test .` after documentation or validator changes. The package audit rejects repeated headings and long prose, duplicate table rows, detached tables, broken links, and drift among portable copies. The regression suite covers staged bad content hidden by a corrected working file, links to untracked targets, and fictional private paths force-added in a disposable Git repository.

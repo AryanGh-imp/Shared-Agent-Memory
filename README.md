@@ -6,7 +6,7 @@ A portable, Markdown-only memory system for people and AI agents working on the 
 
 The files are the product. An agent or a person follows the protocol to maintain them; no database, API, model, framework, package installation, or running service is required.
 
-## See it in one minute
+## Inspect the worked example
 
 Open the [worked example](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
 
@@ -45,7 +45,7 @@ The default language is English. To use another language, say, for example, **â€
 | `sources/` | Optional evidence that would otherwise become unavailable, such as a user brief. |
 | `templates/` | Copyable forms for creating files. |
 
-A published checkpoint is a saved view of the project. Old views and record revisions stay available for history, but agents normally read the current brief, rules, and relevant records.
+A published checkpoint selects the records an agent uses for current work. Read its brief and rules first. Search the selected index for the relevant record, then open its exact revision for evidence. Check for candidates that arrived after publication before relying on potentially changed information. [Reading and retrieval guide](docs/readability.md)
 
 ## Collaboration in plain language
 

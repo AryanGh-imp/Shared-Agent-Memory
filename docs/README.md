@@ -20,6 +20,7 @@
 
 - [Requirements](requirements.md) and [acceptance procedures](validation.md).
 - [Optional validator](validator.md) and [observed validation results](validation-report.md).
+- [Engineering review](engineering-review.md) for the audit, source research, architecture decision and twelve scenario results.
 - [Versioning and compatibility](versioning.md), [changelog](../CHANGELOG.md), and [publication review](publishing.md).
 
 These pages use portable relative Markdown links and work in a local editor or a GitHub repository. No documentation server, package install, or generated site is required.

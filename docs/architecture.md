@@ -91,6 +91,12 @@ The starter includes its protocol, schema reference, and templates so a copied m
 
 **Cost:** instruction-following quality varies. The validation suite checks the file contract and worked handoff scenarios. An actual deployment should additionally exercise its chosen agents and file transport.
 
+## Retrieval from a published checkpoint
+
+The selected INDEX also serves as a lightweight retrieval index. Agents can filter titles and lifecycle fields, open exact revisions, and follow local evidence or related records as needed. A whole-history audit answers questions about ancestry, unlisted candidates and publication integrity. Its result describes the files inspected during that run.
+
+Choosing a separate memory by START keeps projects isolated. A future generated index can be rebuilt from the identified memory and selected checkpoint. A cache has to preserve the revision IDs and validation state that point back to Markdown.
+
 ## Deliberate boundaries
 
 Release 0.1.0 has no background process, automatic identity discovery, authentication, distributed lock, automatic merge, token billing, or guaranteed model behavior. Git may provide an additional backup, but correct operation does not require it. The system supports cooperative agents and human review on files; its guarantees depend on that cooperation and reliable storage.

@@ -1,6 +1,16 @@
-# Read a memory at a glance
+# Read and inspect a memory
 
-Start at `memory/START.md`. Its links select one coherent checkpoint; opening an arbitrary checkpoint folder may show an unpublished or historical view.
+Open `memory/START.md` in the project you intend to inspect. Read the selected BRIEF and RULES for the goal and applicable user constraints. The selected INDEX maps each record to the revision used for current work.
+
+## Find a claim and its evidence
+
+1. Search the selected INDEX by **Title** and **Kind**. Look for project terms, concepts and related work. The optional lookup returns exact revision paths and the recorded state, validation and retention. [Lookup command](validator.md#look-up-selected-knowledge)
+2. Open the selected revision and read **Summary**, then **Evidence and attribution**. A confirmed finding points to supporting evidence. A hypothesis or disputed claim calls for checking the source and the reported uncertainty.
+3. Follow **Related records** for another subject. Before relying on a linked claim as current, check its record ID in the selected INDEX.
+4. Trace a change through the revision's **parents**, or use **parent_checkpoint** for an earlier publication. The INDEX's **Dispositions** table gives the reasons for rejected and duplicate candidates. Archived selections remain available for review.
+5. Check the candidate inventory before acting on a potentially changed claim or rule. The audit output gives later arrivals their own paths. [Candidate discovery](../starter/memory/REFERENCE.md#discover-pending-work-without-rereading-history)
+
+If a title search misses a likely record, use a different term or browse by kind. For a further pass, search only the selected revisions and consider their source links. Use a separate START and index for each independent memory.
 
 ## Find the person and the work
 
@@ -25,7 +35,7 @@ Do not rename historical registrations or make an alias file for the same ID. A 
 
 ## Example walkthrough
 
-Open [the current example entry point](../examples/readable-handoff/memory/START.md). The overview shows the schema task as blocked because mandatory fields are unknown. Its owner is Fixture Builder. The completed sample check was also performed by Fixture Builder, while Fixture Planner recorded the result during review. Following the record reveals the fictional evidence for both claims.
+Open the example at START. Find the confirmed title-preservation finding through the index and follow its evidence locator. Compare its parent to see how performer attribution was corrected. Then open the work overview to find the blocked export schema, the owner, and the missing decision. [Current example](../examples/readable-handoff/memory/START.md)
 
 The directory gives Fixture Planner separate planning and review sessions. The two participants share fictional model and conversation descriptors but remain distinct through local IDs. Unknown time or tied latest contributions stay unknown instead of being guessed from filename order.
 

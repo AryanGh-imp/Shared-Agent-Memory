@@ -14,9 +14,9 @@ Use the same memory instance when moving the same project between models or mach
 
 Read the entry point, current brief, and selected RULES.md. Check the headers and links of all checkpoint files required by its schema. Schema 1 has BRIEF and INDEX; schema 2 adds RULES; schema 3 adds OVERVIEW and DIRECTORY. Preserve historical files and migrate to schema 3 before further writing. Repeat the instruction check before any dependent action and after every new user message. A new writer registers a session. A returning agent reuses its agent ID only when the participant or controller explicitly carries that identity forward. Matching model names, shared chat IDs, or similar prose are not proof of identity.
 
-Search the published index for the current task and related decisions and actions. Search results can include historical files, so follow the selected revision link before relying on a result. Then inspect pending candidates. If an earlier action already solved the problem, use its result or explain what changed enough to require a new check.
+Search the selected index by title and kind to find relevant decisions, actions and findings. Open exact revision links for evidence and use related-record links to widen the search. For a possible duplicate, compare the claim and source with the current revision before creating a new record. [Reading and retrieval guide](readability.md)
 
-An agent with file-list and search tools can perform the pending inventory locally, reading historical parent metadata rather than sending old bodies to its model. An agent given only a pasted brief can help with that snapshot but cannot claim to have checked later changes.
+Check the candidate file inventory before dependent work. The optional validator exposes the path, kind, parents and selected revision of each candidate. It also marks whether the selected checkpoint listed that candidate. A reader with only a pasted brief can report what was present at that checkpoint. [Lookup and audit commands](validator.md#look-up-selected-knowledge)
 
 ## Record the right kind of information
 

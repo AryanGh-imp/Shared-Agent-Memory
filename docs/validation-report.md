@@ -58,6 +58,10 @@ An additional CLI check rejected a disposable four-entry Git index, reported all
 
 The release audit checks the entire staged path inventory and scans the approved blobs for common private-data patterns. Review staged prose and reachable history before public sharing.
 
+## Scoped retrieval follow-up
+
+On 2026-12-04 the release suite passed 117 checks on Windows. The [engineering review](engineering-review.md#f-scenario-results) records the new regressions, twelve scenario outcomes, lookup measurements and remaining gaps.
+
 ## Limits
 
 These are deterministic file-contract checks, a source review and a local rendering review. Independent model and cross-platform trials remain unperformed. No live agent integration, cloud synchronization, network publication or hosted documentation service was tested. Structural checks cannot authenticate identity, establish exclusive publication, interpret every instruction conflict, or prove that evidence supports a semantic claim. Those remain responsibilities of the deployment and reviewer.

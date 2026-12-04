@@ -12,6 +12,7 @@ Initial Markdown-only shared-memory kit.
 - Corrected repeated documentation, clarified historical reading and migration, and made template placeholders visible in Markdown.
 - Added editorial and staged-content regression checks, strict metadata boundaries, and initialization tests that preserve the actual form structure.
 - Audit every Git index entry for public release and check private starter storage before copying it into a host repository.
+- Look up selected records by title and kind, open their evidence through exact revision links, and locate later candidates in the audit output.
 - A self-contained starter, current and historical fictional examples, an optional standard-library validator, and documented migration from schemas 1 and 2 to schema 3.
 
 File schema: **3**. Earlier schemas are retained for historical reading and migration. Contracts may change during 0.x development; see [versioning](docs/versioning.md). Deterministic validation results and evaluation limits are recorded in the [validation report](docs/validation-report.md).

@@ -1,5 +1,7 @@
 # Shared memory — start here
 
+Follow [the setup protocol](PROTOCOL.md#initialize-a-new-project) before copying or initializing this starter. Your first published checkpoint will supply the project brief, rules and record index.
+
 | Field | Value |
 | --- | --- |
 | schema_version | 3 |

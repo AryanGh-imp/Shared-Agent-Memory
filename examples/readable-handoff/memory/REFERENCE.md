@@ -81,6 +81,12 @@ Every previously selected record remains selected in later checkpoints; archive 
 
 Currentness is determined by the published selection, not the state inside an old file. `superseded` is a relationship to a newer selected descendant, not a mutation of the old revision. Checkpoint parent links preserve prior publications. Completed but unreferenced checkpoint folders are publication attempts, not proof that they were published.
 
+## Find current knowledge
+
+Choose the intended project's START before searching. In its selected INDEX, use record kind and words from the Title to find likely matches. Read the exact selected revision's Summary and supporting evidence. To widen a search, browse related records by ID or search the text of selected revisions. Recheck selection before relying on a related or historical link as current.
+
+Use lifecycle fields to decide what a match supports. Validation records the strength of the available evidence. Retention controls whether an item normally appears in active work. Use parents to inspect why a record changed and the published Dispositions table to review rejected or duplicate candidates. Compare an existing claim and its evidence before opening a new record for the same subject.
+
 ## Discover pending work without rereading history
 
 1. List record revision filenames. Ignore templates and private staging files.
