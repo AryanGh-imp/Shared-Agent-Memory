@@ -6,7 +6,7 @@
 
 1. Read the [project introduction and setup](../README.md).
 2. Explore the [current example](../examples/readable-handoff/SCENARIO.md), its overview, and its participant directory.
-3. Copy the [starter memory](../starter/memory/START.md) into your project and follow its included protocol.
+3. In a Git project, [prepare private storage](publishing.md#install-private-memory-in-a-git-project). Then copy the [starter memory](../starter/memory/START.md) into your project and follow its included protocol.
 
 ## Use and understand
 

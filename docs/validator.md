@@ -10,7 +10,9 @@ python /path/to/validate_memory.py memory starter/memory examples/two-agent-hand
 
 `--package-test` requires Git and exercises staged-content regressions in a disposable repository. It does not modify your index or Git configuration. The bootstrap test fills the copied forms in place with explicit test content, preserves section order, and generates the two views. It does not simulate an agent or prove the semantic quality of completed forms.
 
-Paths are relative to your working directory. `--package` checks the public path allowlist, Markdown files and the repository `.gitignore` (private local memory and editor directories are excluded). Add `--tracked` to audit the staged Git index blobs in an isolated temporary snapshot. It checks the exact proposed commit, even when working files differ, and rejects unresolved index entries and non-regular files. Run it from the repository root. It checks common privacy patterns and that ordinary local Markdown links resolve, including filename case and heading anchors. Package checks also reject duplicate headings, repeated long prose blocks, duplicate rows and malformed tables outside fenced code, and verify synchronized protocol, reference, templates and registry guides. These editorial checks follow this kit's conventions; they are not a complete Markdown parser. Template placeholder links and links inside code blocks are excluded. It does not contact external URLs or implement every Markdown extension.
+Paths are relative to your working directory. Run `--package . --tracked` from the repository root for a release review. It checks every Git index entry against the public path allowlist and file rules before opening any staged blobs. A disallowed path, unresolved entry, or unsupported file mode rejects the package. The JSON reports `index_entries` and `index_inventory_rejections` for the inventory decision. A rejection names the affected paths or validation error and exits with status 1. When the inventory passes, the validator reads the exact staged blobs into a temporary snapshot even if working files differ.
+
+Use `--package .` for a draft check of the working tree. This mode skips the repository's local memory and development directories. Both modes check the public Markdown and repository `.gitignore`, common privacy patterns, and local Markdown links, including filename case and heading anchors. Package checks also reject duplicate headings, repeated long prose blocks, duplicate rows and malformed tables outside fenced code, and verify synchronized protocol, reference, templates and registry guides. The editorial checks follow this kit's conventions. Template placeholder links and links inside code blocks are excluded. Link checks run locally.
 
 The program checks structure, declared attribution, history and selections. It cannot authenticate an author, prove a publication lock, judge semantic evidence, detect every contradiction, measure exact tokens, or test a model's instruction-following behavior. A structurally valid candidate remains a candidate until published. Inspect reported pending revisions before relying on changed information. Unpublished checkpoint folders are reported separately; a folder's presence never proves publication. A publisher-grant mismatch is flagged for human review because coordinated recovery may legitimately replace an unavailable publisher, and the validator cannot authenticate that authority.
 
@@ -58,10 +60,20 @@ BRIEF_HEADINGS = [
     "Next actions and handoff",
 ]
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+PUBLIC_FILES = {"README.md", "AGENTS.md", "CHANGELOG.md", ".gitignore"}
+PUBLIC_DIRECTORIES = {"docs", "starter", "examples"}
+WORKTREE_EXCLUDED_ROOTS = {".git", ".idea", ".vscode", "memory", "private", "local"}
 
 
 class Invalid(ValueError):
     pass
+
+
+class IndexRejection(Invalid):
+    def __init__(self, message, entries, inventory_rejections):
+        super().__init__(message)
+        self.index_entries = entries
+        self.index_inventory_rejections = inventory_rejections
 
 
 def need(condition, message):
@@ -528,60 +540,104 @@ def git_command(root, *args, input=None):
     return subprocess.run(["git", "--no-optional-locks", "-c", "safe.directory=" + str(root), "-C", str(root), *args], input=input, capture_output=True, check=True).stdout
 
 
-def index_snapshot(root, destination):
-    """Read one index inventory and its immutable blobs; never read worktree data."""
+def public_path_issue(parts):
+    if parts[0] in WORKTREE_EXCLUDED_ROOTS:
+        return "private path in public package"
+    if parts[0] not in PUBLIC_DIRECTORIES and (len(parts) != 1 or parts[0] not in PUBLIC_FILES):
+        return "unexpected public path"
+    if Path(parts[-1]).suffix != ".md" and parts != (".gitignore",):
+        return "non-Markdown deliverable"
+    if parts[-1].endswith(".fa.md"):
+        return "private language file in public tree"
+    return None
+
+
+def index_entries(root):
+    """Classify the full Git index before reading or materializing any blobs."""
     top = Path(git_command(root, "rev-parse", "--show-toplevel").decode().strip()).resolve()
     need(top == root.resolve(), "--tracked requires the repository root")
-    entries, seen = [], set()
-    for entry in git_command(root, "ls-files", "--stage", "-z").split(b"\0"):
-        if not entry:
-            continue
+    inventory = git_command(root, "ls-files", "--stage", "-z").split(b"\0")[:-1]
+    entries, rejected, seen = [], [], set()
+    for entry in inventory:
         info, raw_name = entry.split(b"\t", 1)
         mode, oid, stage = info.decode("ascii").split()
-        name = raw_name.decode("utf-8")
-        parts = name.split("/")
-        need(stage == "0", "unmerged index entry")
-        need(mode in {"100644", "100755"}, "unsupported index file mode: " + name)
-        need(all(part and part not in {".", ".."} and not part.endswith((" ", ".")) and not re.search(r'[\\:<>"|?*\x00-\x1f]', part) for part in parts), "unsafe index path")
-        need(all(not re.fullmatch(r"(?i)(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", part) for part in parts), "nonportable index path")
-        need(name.casefold() not in seen, "case-colliding index paths")
-        seen.add(name.casefold())
-        entries.append((name, oid))
-    need(entries, "empty public index")
+        try:
+            name = raw_name.decode("utf-8")
+        except UnicodeDecodeError:
+            rejected.append(f"non-UTF-8 index path: {raw_name!r}")
+            continue
+        parts = tuple(name.split("/"))
+        try:
+            need(stage == "0", "unmerged index entry")
+            need(mode in {"100644", "100755"}, "unsupported index file mode")
+            need(all(part and part not in {".", ".."} and not part.endswith((" ", ".")) and not re.search(r'[\\:<>"|?*\x00-\x1f]', part) for part in parts), "unsafe index path")
+            need(all(not re.fullmatch(r"(?i)(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", part) for part in parts), "nonportable index path")
+            need(name.casefold() not in seen, "case-colliding index paths")
+            issue = public_path_issue(parts)
+            need(issue is None, issue)
+        except Invalid as error:
+            rejected.append(f"{error}: {name!r}")
+        else:
+            seen.add(name.casefold())
+            entries.append((name, oid))
+    if rejected or not inventory:
+        raise IndexRejection("\n".join(rejected) or "empty public index", len(inventory), len(rejected))
+    return entries
+
+
+def index_snapshot(root, destination, entries):
+    """Read the approved entries' immutable blobs without consulting the worktree."""
     payload = git_command(root, "cat-file", "--batch", input=b"".join(oid.encode("ascii") + b"\n" for _, oid in entries))
+    files = []
     cursor = 0
     for name, oid in entries:
-        end = payload.index(b"\n", cursor)
-        actual, kind, size = payload[cursor:end].decode("ascii").split()
-        need(actual == oid and kind == "blob", "invalid index blob")
-        size = int(size)
+        end = payload.find(b"\n", cursor)
+        need(end >= 0, "missing index blob header")
+        header = payload[cursor:end].decode("ascii").split()
+        need(len(header) == 3 and header[0] == oid and header[1] == "blob" and header[2].isdecimal(), "invalid index blob")
+        size = int(header[2])
         cursor = end + 1
         content = payload[cursor:cursor + size]
         need(len(content) == size and payload[cursor + size:cursor + size + 1] == b"\n", "truncated index blob")
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
+        files.append(path)
         cursor += size + 1
     need(cursor == len(payload), "unexpected index blob output")
+    return files
 
 
 def package_audit(root, tracked=False):
     root = Path(os.path.abspath(root))
     if tracked:
-        with tempfile.TemporaryDirectory(prefix="shared-memory-index-") as temp:
-            snapshot = Path(temp)
-            index_snapshot(root, snapshot)
-            result = package_audit(snapshot)
-            result["inventory"] = "Git index blobs"
-            return result
-    files = [p for p in root.rglob("*") if p.is_file() and p.relative_to(root).parts[0] not in {".git", ".idea", ".vscode", "memory", "private", "local"}]
-    allowed_roots = {"README.md", "AGENTS.md", "CHANGELOG.md", ".gitignore", "docs", "starter", "examples"}
+        entries = index_entries(root)
+        try:
+            with tempfile.TemporaryDirectory(prefix="shared-memory-index-") as temp:
+                snapshot = Path(temp)
+                files = index_snapshot(root, snapshot, entries)
+                result = audit_public_files(snapshot, files)
+        except (Invalid, OSError, UnicodeError, subprocess.CalledProcessError) as error:
+            raise IndexRejection(str(error), len(entries), 0) from error
+        result.update(inventory="Git index blobs", index_entries=len(entries), index_inventory_rejections=0)
+        return result
+
+    files = []
+    for path in root.rglob("*"):
+        rel = path.relative_to(root)
+        if rel.parts[0] in WORKTREE_EXCLUDED_ROOTS or not path.is_file():
+            continue
+        issue = public_path_issue(rel.parts)
+        need(issue is None, f"{issue}: {rel.as_posix()}")
+        files.append(path)
+    return audit_public_files(root, files)
+
+
+def audit_public_files(root, files):
+    inventory = set(files)
     for path in files:
         rel = path.relative_to(root)
         need(not any(part.is_symlink() for part in [path, *path.parents] if part != root and part.is_relative_to(root)), "public symlink: " + rel.as_posix())
-        need(rel.parts[0] in allowed_roots, "unexpected public path: " + rel.as_posix())
-        need(path.suffix == ".md" or rel.as_posix() == ".gitignore", "non-Markdown deliverable: " + rel.as_posix())
-        need(not path.name.endswith(".fa.md"), "private language file in public tree")
         content = read(path)
         need(not re.search(r"[\u0600-\u06ff]", content), "non-English fixture or private text: " + rel.as_posix())
         need(not re.search(r"(?i)([A-Z]:[/\\]Users[/\\]|/home/[A-Za-z0-9_]|/Users/[A-Za-z0-9_]|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})", content), "potential private data: " + rel.as_posix())
@@ -593,8 +649,9 @@ def package_audit(root, tracked=False):
                 if target:
                     dest, anchor = target
                     need(dest.is_relative_to(root), "public link leaves package: " + rel.as_posix())
-                    need(dest.relative_to(root).parts[0] in allowed_roots, "public link enters private area: " + rel.as_posix())
-                    need(dest in files and exact_path(dest, root), "broken public link or target outside inventory: " + rel.as_posix())
+                    parts = dest.relative_to(root).parts
+                    need(not parts or parts[0] in PUBLIC_FILES | PUBLIC_DIRECTORIES, "public link enters private area: " + rel.as_posix())
+                    need(dest in inventory and exact_path(dest, root), "broken public link or target outside inventory: " + rel.as_posix())
                     if anchor:
                         need(anchor in heading_anchors(prose(read(dest))), "broken public anchor: " + rel.as_posix())
     portable = ["PROTOCOL.md", "REFERENCE.md", "agents/README.md", "sessions/README.md"]
@@ -612,12 +669,14 @@ def package_test(package):
 
     def check(name, action, expected=None):
         try:
-            action()
+            outcome = action()
         except Invalid as error:
             need(expected is not None and expected in str(error), f"{name}: unexpected rejection: {error}")
+            outcome = error
         else:
             need(expected is None, name + ": invalid input accepted")
         results.append({"test": name, "result": "passed"})
+        return outcome
 
     paragraph = "A saved checkpoint records participants, tasks, decisions and evidence so later readers can resume work with the required context."
     check("repeated README section rejected", lambda: check_editorial("## Example\n\n" + paragraph + "\n\n## Example\n", "README"), "duplicate heading")
@@ -653,7 +712,31 @@ def package_test(package):
         form.write_text(form_original, encoding="utf-8")
         readme = root / "README.md"
         original = read(readme)
-        check("actual staged public package accepted", lambda: package_audit(root, True))
+        public_count = len(git_command(root, "ls-files", "--stage", "-z").split(b"\0")) - 1
+        accepted = check("actual staged public package accepted", lambda: package_audit(root, True))
+        need(accepted["index_entries"] == accepted["public_files"] == public_count
+             and accepted["index_inventory_rejections"] == 0, "accepted package has incorrect index counts")
+
+        private_paths = (
+            ".idea/fictional-editor.md",
+            ".vscode/fictional-editor.md",
+            "local/fictional-note.md",
+            "memory/fictional note.md",
+            "private/fictional-note.md",
+        )
+        for name in private_paths:
+            path = root / name
+            path.parent.mkdir()
+            path.write_text("# Fictional private data\n", encoding="utf-8")
+        git_command(root, "add", "--force", "--", *private_paths)
+        rejected = check("all staged private roots rejected", lambda: package_audit(root, True), "private path in public package")
+        need(isinstance(rejected, IndexRejection), "private path rejection lacks inventory counts")
+        need(rejected.index_entries == public_count + len(private_paths)
+             and rejected.index_inventory_rejections == len(private_paths), "private path rejection has incorrect counts")
+        need(all(repr(name) in str(rejected) for name in private_paths), "private path missing from rejection")
+        check("working tree still excludes local private roots", lambda: package_audit(root))
+        git_command(root, "rm", "--cached", "--", *private_paths)
+
         readme.write_text(original + "\n" + original, encoding="utf-8")
         git_command(root, "add", "--", "README.md")
         readme.write_text(original, encoding="utf-8")
@@ -680,6 +763,35 @@ def package_test(package):
         oid = git_command(root, "hash-object", "-w", "--stdin", input=b"README.md").decode().strip()
         git_command(root, "update-index", "--add", "--cacheinfo", "120000," + oid + ",docs/symlink.md")
         check("staged symlink rejected before materialization", lambda: package_audit(root, True), "unsupported index file mode")
+
+    with tempfile.TemporaryDirectory(prefix="shared-memory-private-setup-") as temp:
+        root = Path(temp)
+        git_command(root, "init", "-q")
+        empty = check("empty Git index rejected", lambda: package_audit(root, True), "empty public index")
+        need(isinstance(empty, IndexRejection) and empty.index_entries == empty.index_inventory_rejections == 0,
+             "empty index rejection has incorrect counts")
+
+        ignore = root / ".gitignore"
+        ignore.write_text("vendor/\n!/memory/\n", encoding="utf-8")
+        with ignore.open("a", encoding="utf-8") as stream:
+            stream.write("/memory/\n")
+        memory_pathspec = ":(icase)memory"
+        need(not git_command(root, "ls-files", "--stage", "--", memory_pathspec), "fresh Git host already tracks memory")
+        git_command(root, "check-ignore", "--quiet", "--no-index", "--", "memory/START.md")
+        shutil.copytree(Path(package) / "starter/memory", root / "memory")
+        record = root / "memory/records/fictional-note.md"
+        record.parent.mkdir(exist_ok=True)
+        record.write_text("# Fictional local note\n", encoding="utf-8")
+        (root / "README.md").write_text("# Fictional host project\n", encoding="utf-8")
+        git_command(root, "add", "-A")
+        need(set(git_command(root, "ls-files", "-z").split(b"\0")[:-1]) == {b".gitignore", b"README.md"},
+             "fresh Git host staged private memory or missed public files")
+        results.append({"test": "private starter and local records stay out of a fresh Git index", "result": "passed"})
+
+        git_command(root, "add", "--force", "--", "memory/START.md")
+        git_command(root, "check-ignore", "--quiet", "--no-index", "--", "memory/START.md")
+        need(git_command(root, "ls-files", "--stage", "--", memory_pathspec), "setup did not detect existing index entries")
+        results.append({"test": "setup detects a tracked memory path despite the ignore rule", "result": "passed"})
     return results
 
 
@@ -1411,6 +1523,13 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except IndexRejection as error:
+        print(json.dumps({
+            "error": str(error),
+            "index_entries": error.index_entries,
+            "index_inventory_rejections": error.index_inventory_rejections,
+        }, ensure_ascii=True))
+        raise SystemExit(1)
     except (Invalid, OSError, UnicodeError, RecursionError, subprocess.CalledProcessError) as error:
         print(json.dumps({"error": str(error)}, ensure_ascii=True))
         raise SystemExit(1)

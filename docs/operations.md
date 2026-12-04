@@ -4,7 +4,7 @@ The self-contained [protocol](../starter/memory/PROTOCOL.md) is the operating co
 
 ## First setup
 
-Copy the starter's `memory` folder into the target project. Give the agent the project's current goal, relevant user instructions, and any reliable existing artifacts. It creates its local identity and session, writes initial records, publishes a checkpoint, and updates `START.md`.
+For a Git project, complete the [private storage checks](publishing.md#install-private-memory-in-a-git-project) from the destination repository root. Then copy the starter's `memory` folder into the target project. Give the agent the project's current goal, relevant user instructions, and any reliable existing artifacts. It creates its local identity and session, writes initial records, publishes a checkpoint, and updates `START.md`.
 
 An empty project is allowed. Unknown scope, unchosen preferences, and missing acceptance criteria become explicit questions; they do not turn into invented requirements. If you import a previous summary, identify it as a secondhand source and keep unsupported assertions unverified until checked.
 

@@ -1,6 +1,6 @@
 # Validation report - release 0.1.0
 
-Validation date: 2026-11-13. Runtime: Python 3.13 on Windows. Current file schema: 3. The optional validator uses only the Python standard library and is distributed in [validator.md](validator.md).
+Original validation date: 2026-11-13. Runtime: Python 3.13 on Windows. Current file schema: 3. The optional validator uses only the Python standard library and is distributed in [validator.md](validator.md).
 
 ## Review findings and corrections
 
@@ -41,6 +41,22 @@ All 116 public files were covered by the review: 115 Markdown files and `.gitign
 A separate local render check parsed all 115 Markdown files with Marked. Browser assertions confirmed six README headings, one requirements table with 25 rows, and visible record-template placeholders. The rendered README, requirements and record template were visually inspected. These authoring tools and generated outputs are outside the distributable kit and add no runtime dependency.
 
 Actual project memory, source conversations, personal paths, private validation output and execution scripts are excluded from the public kit. Before publication, use `--package . --tracked` and inspect the staged diff and reachable Git history. The staged check validates the exact proposed commit even if working files differ. Pattern checks supplement content review; they cannot prove that arbitrary prose contains no private information.
+
+## P0 release privacy follow-up
+
+On 2026-12-04, all **108 deterministic checks passed** on Windows with Python 3.13.18. This includes the previous 103 checks, the schema 1 to 2 to 3 migration, and five new checks.
+
+| New check | Observed result |
+| --- | --- |
+| Staged private paths | A disposable package index had 121 entries. The five fictional paths under `memory/`, `private/`, `local/`, `.idea/` and `.vscode/` were all rejected. |
+| Working tree and Git index | The draft audit accepted the working tree with the same local private folders present. The tracked audit accepted the clean baseline index with 116 entries and zero inventory rejections. |
+| Empty Git index | The audit rejected the empty inventory and reported zero entries. |
+| Private starter setup | In a fresh Git repository, normal staging added the public files and the host ignore rule. The starter and a fictional local note stayed outside the index. |
+| Existing memory entry | The index check detected a tracked starter file while the ignore check confirmed the rule. |
+
+An additional CLI check rejected a disposable four-entry Git index, reported all three disallowed paths, and exited with status 1. The setup and release guidance was also rendered and checked for links, ordered steps, and command formatting.
+
+The release audit checks the entire staged path inventory and scans the approved blobs for common private-data patterns. Review staged prose and reachable history before public sharing.
 
 ## Limits
 

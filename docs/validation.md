@@ -69,7 +69,9 @@ For a human walkthrough, start at the current example's START without opening it
 
 ## Editorial and staged-package regressions
 
-Run `--package . --package-test .` after documentation or validator changes. The package audit rejects repeated headings and long prose, duplicate table rows, detached tables, broken links, and drift among portable copies. The regression suite deliberately reproduces those failures, including staged bad content hidden by a corrected working file and links to untracked targets. `--tracked` reads the actual index blobs in a temporary snapshot; pair it with a staged diff review before committing.
+Run `--package . --package-test .` after documentation or validator changes. The package audit rejects repeated headings and long prose, duplicate table rows, detached tables, broken links, and drift among portable copies. The regression suite covers staged bad content hidden by a corrected working file, links to untracked targets, and fictional private paths force-added in a disposable Git repository.
+
+After staging the intended public changes, run `--package . --tracked`. The audit classifies the entire index and reports total entries and inventory rejections before checking eligible blobs. Pair it with a staged diff review. The setup regression copies the starter into a fresh Git repository, applies the documented privacy checks, and verifies that ordinary staging excludes the starter and a later local record. It also verifies that the index check detects an already tracked memory file despite the ignore rule.
 
 The schema 3 suite also rejects multiple metadata tables and missing view templates while accepting harmless blank lines before metadata. Bootstrap fills the copied forms in place, so a missing evidence section or metadata boundary cannot be hidden by reconstructing a valid form in test code.
 
