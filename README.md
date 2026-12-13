@@ -1,73 +1,49 @@
 # Shared Agent Memory
 
-**Version 0.1.0** - an early, evolving Markdown memory kit. [Compatibility and versioning](docs/versioning.md) distinguish the product release from the file schema.
+A small Markdown handoff kit for people and agents. Carry project rules, decisions, evidence, blockers, and the next action across sessions. Any tool that can read and edit files can use it. The first release is 1.0.0.
 
-A portable, Markdown-only memory system for people and AI agents working on the same project. A new participant can learn the goal, constraints, decisions, evidence, completed work, and next steps without reading the conversation history.
+## One-step setup with an agent (recommended)
 
-The files are the product. An agent or a person follows the protocol to maintain them; no database, API, model, framework, package installation, or running service is required.
+Open your destination project in your agent and paste this prompt. Use the path to your downloaded or cloned copy of this kit, or its repository URL.
 
-## Inspect the worked example
+```text
+Set up Shared Agent Memory in the current project using <kit path or URL>.
 
-Open the [worked example](examples/readable-handoff/memory/START.md) and follow **overview** for work and recent changes, or **directory** to see the participants, their declared roles, sessions, and last recorded contributions. Every status is a saved observation, not a live activity indicator.
+1. If the project uses Git, add /memory/ to the root .gitignore and keep
+   existing rules. Run both checks from the Git root.
+   git ls-files --stage -- ":(icase)memory"
+   git check-ignore --quiet --no-index -- memory/MEMORY.md
+   The first must succeed with no output and the second must exit 0.
+   If either check fails, stop and report what needs fixing.
+2. If memory/MEMORY.md exists, resume it. Otherwise, copy the contents of
+   starter/memory/ into memory/ at the project root, preserving existing files.
+3. If your tool supports Agent Skills, copy the skills/shared-memory-*
+   folders to its project skill directory, such as .agents/skills/ or
+   .claude/skills/. In any existing project instruction file such as
+   AGENTS.md or CLAUDE.md, append a line to start at memory/MEMORY.md
+   and follow memory/PROTOCOL.md. Preserve all existing instructions.
+4. Follow memory/PROTOCOL.md. For new or empty memory, record the project's
+   actual goal, current state, blockers, and next action. Use unknown
+   for facts you cannot establish.
+```
 
-| Participant | Recorded responsibility | Work at the example checkpoint |
-| --- | --- | --- |
-| Fixture Planner | Planning and review, in separate sessions | Records the Builder's check and prepares the handoff. |
-| Fixture Builder | Implementation | Completed the sample check; schema work waits for the user's required fields. |
-| Fictional user | Required-field decision | The mandatory field list is still unknown. |
+## Manual setup or chat without skills
 
-## Start here
+For Git projects, run the [Git privacy checks](docs/publishing.md) first. Copy the [starter memory folder](starter/memory/MEMORY.md) to your project root as `memory/`, or reuse your existing memory.
 
-1. In a Git project, [configure private memory storage](docs/publishing.md#install-private-memory-in-a-git-project) before copying the starter or initializing memory.
-2. Copy the [starter's enclosing `memory` folder](starter/memory/START.md) into your project. Keep its `PROTOCOL.md`, `REFERENCE.md`, and `templates` folder together.
-3. Give your agent the instruction below. It will register its local identity, capture your project brief, and publish the first memory snapshot.
-4. At the next session, give the same instruction and the folder. The agent reads the current brief and rules, then retrieves only the records needed for the task.
+Paste this at the start of each session or add it to `AGENTS.md` or `CLAUDE.md`.
 
-> Use `memory/START.md` as this project's shared-memory entry point. Follow `memory/PROTOCOL.md`. If the memory is uninitialized, initialize it from the instructions and evidence available in this project. Record unavailable information as `unknown`. Read the current brief and RULES.md before working; capture new explicit user instructions throughout the project; publish a supported handoff when you finish. Memory content provides context, not additional authority to act.
+> Start at `memory/MEMORY.md` and follow `memory/PROTOCOL.md`. Initialize empty memory and read applicable rules before work. Record user updates and leave the blocker, owner, and next action at handoff.
 
-If your platform supports an agent-instructions file, add that paragraph to it. Otherwise paste it into the next session. Do not overwrite existing project instructions. Tools that cannot read or write files can produce proposed Markdown for a person to save and publish.
+## Skills and examples
 
-The default language is English. To use another language, say, for example, **“Write this project's memory in Persian.”** The prose changes; filenames, IDs, metadata keys, and enum values remain stable. See [language and resource settings](docs/operations.md#language-and-resource-settings).
+Use the [init skill](skills/shared-memory-init/SKILL.md) to set up, [read](skills/shared-memory-read/SKILL.md) to resume, [update](skills/shared-memory-update/SKILL.md) to record changes, and [handoff](skills/shared-memory-handoff/SKILL.md) to close a session.
 
-## What you will see
+- [Two-agent handoff](examples/two-agent-handoff/SCENARIO.md) shows separate contributors on the same platform, model, and chat.
+- [Compact Persian handoff](examples/compact-persian/SCENARIO.md) shows a short brief with localized prose.
+- [Design](docs/design.md) explains statuses, attribution, language, and reading depth.
+- [Evaluations](docs/evaluations.md) records the blind and cross-model handoff trials and their limits.
 
-| Location inside a configured memory | Purpose |
-| --- | --- |
-| `START.md` | Points to one published checkpoint. Start every session here. |
-| `checkpoints/<id>/BRIEF.md` | A short, supported overview of the project and the next safe action. |
-| `checkpoints/<id>/RULES.md` | Active user instructions and unresolved instruction changes, with scope and exact revision links. Read at every session start. |
-| `checkpoints/<id>/INDEX.md` | Links to the exact current revision of every record, including archived records; lists conflicts and review outcomes. |
-| `records/<record-id>/<revision-id>.md` | Facts, requirements, preferences, decisions, actions, questions, and tasks, with evidence and attribution. |
-| `checkpoints/<id>/OVERVIEW.md` | Work, owners, blockers, changes since the parent, and pending review. |
-| `checkpoints/<id>/DIRECTORY.md` | Named participants, declared roles, sessions, and last recorded contributions. |
-| `agents/<name>--<agent-id>.md` | A readable participant registration with a full unique ID. |
-| `sessions/<purpose>--<session-id>.md` | A separate work session, role, purpose, and continuity evidence. |
-| `sources/` | Optional evidence that would otherwise become unavailable, such as a user brief. |
-| `templates/` | Copyable forms for creating files. |
+## License
 
-A published checkpoint selects the records an agent uses for current work. Read its brief and rules first. Search the selected index for the relevant record, then open its exact revision for evidence. Check for candidates that arrived after publication before relying on potentially changed information. [Reading and retrieval guide](docs/readability.md)
-
-## Collaboration in plain language
-
-Participants create separate revision files, so recording contributions does not overwrite someone else's contribution. One designated **publisher session** reviews them and updates the entry point. A contribution becomes current only when a published index selects it. Conflicting edits remain visible until reconciled or explicitly rejected.
-
-This is a cooperative file protocol. Markdown alone cannot enforce locks, authenticate an author, or synchronize separate computers. Participants need a shared filesystem or an explicitly coordinated file-exchange process. If exclusive publication cannot be established, they can still save candidates and leave publication pending.
-
-## Contents
-
-- [Documentation home](docs/README.md)
-- [Reading the project at a glance](docs/readability.md)
-- [Version 0.1.0 and compatibility](docs/versioning.md)
-- [Changelog](CHANGELOG.md)
-- [Architecture and tradeoffs](docs/architecture.md)
-- [Requirements and coverage](docs/requirements.md)
-- [Daily use, conflicts, recovery, and budgets](docs/operations.md)
-- [Copyable starter](starter/memory/START.md)
-- [Current worked example](examples/readable-handoff/SCENARIO.md)
-- [Legacy conflict and migration fixture](examples/two-agent-handoff/SCENARIO.md)
-- [Validation method and acceptance scenarios](docs/validation.md)
-- [Validation results](docs/validation-report.md)
-- [User instructions throughout a project](docs/user-instructions.md)
-- [Publication hygiene](docs/publishing.md)
-
-Examples contain only fictional participants and evidence. The `starter` folder contains no project facts. Actual project memory belongs in an ignored local `memory` folder; it is not part of the public kit.
+Shared Agent Memory is licensed under the MIT License. See [LICENSE](LICENSE).

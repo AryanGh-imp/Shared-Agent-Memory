@@ -24,6 +24,8 @@ desktop.ini
 credentials.json
 
 # Temporary validation outputs
+/tmp/
+/temp/
 __pycache__/
 .pytest_cache/
 *.pyc
